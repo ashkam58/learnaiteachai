@@ -48,7 +48,7 @@ export const PLANS: Plan[] = [
     price: zero,
     features: [
       "All 7 interactive AI labs, with music and voice",
-      "43 book-aligned lessons with quizzes",
+      "51 book-aligned lessons with quizzes",
       "Unlimited practice with new numbers every round",
       "Question of the Day, streaks and spaced review",
       "AI engineer roadmap and free resource library",

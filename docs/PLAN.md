@@ -232,7 +232,7 @@ payment account is needed to run it.
 
 ## Update (11 Dec 2026): curriculum, accounts, live classes, global pricing
 
-**Book-aligned curriculum.** Six modules and 43 lessons follow the topic order of seven reference
+**Book-aligned curriculum.** Six modules and 51 lessons follow the topic order of seven reference
 books supplied by LearnFun (Miller & Ranum; Goodrich, Tamassia & Goldwasser; Bernd Klein ×2;
 Jason Brownlee; Zheng & Casari; Müller & Guido). Lessons are original explanations: nothing is
 copied, the PDFs are not hosted, and each lesson cites the chapter to read next with a link to an
@@ -261,3 +261,23 @@ CAD, AUD and AED are in `src/content/pricing.ts`.
 **Next steps.** Payment links per currency (Stripe Payment Links for USD/GBP/EUR, Razorpay for INR),
 parent logins that read their child's progress, a weekly email/WhatsApp report generated from the
 attempts table, a shared rate-limit store (Upstash) for multi-instance deployments, Hindi narration.
+
+---
+
+## Update (11 Dec 2026, later): type-and-practise, more book topics, Search Console
+
+- **Colour-coded Python everywhere.** Lesson and lab code uses a tokenizer (`src/lib/pyHighlight.ts`):
+  keywords, built-ins, strings, numbers, comments, function and class names each get a colour, with
+  line numbers and coloured indentation rails so nesting is visible at a glance.
+- **Type it yourself.** A strict typing trainer under every lesson and lab, and a dedicated `/practice`
+  page with 10 warm-ups for ages 8+. Wrong keys never advance, untyped indentation shows as dots, Tab
+  types four spaces, beginners can let Enter auto-indent, and WPM/accuracy/combo are tracked with musical
+  feedback. Finishing unlocks **Run it**, which plays the verified output in a terminal (+10 XP).
+- **Eight more book topics**, each with tested code, a quiz and its own playground:
+  dynamic programming (LCS table), Dijkstra's shortest paths (be the algorithm), reshaping and stacking
+  arrays (flying tiles), reading and writing data (fix a messy CSV), discretisation (uniform vs quantile
+  bins), regression trees (depth vs test error), support vector machines (widest margin, kernel view),
+  and training a neural network from scratch (live XOR training with loss curve).
+- **SEO.** `/glossary` (97 terms, DefinedTermSet), `/practice` (LearningResource), a social card per
+  lesson, module and lab, related-lesson links, and both new pages in the sitemap. Google Search Console
+  verification file in `public/`; steps in the README.

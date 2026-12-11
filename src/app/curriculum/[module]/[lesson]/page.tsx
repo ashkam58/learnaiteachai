@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ALL_LESSONS, BOOKS, lessonBySlug, lessonPath, lessonQuestions, neighbours } from "@/content/curriculum";
+import { ALL_LESSONS, BOOKS, lessonBySlug, lessonPath, lessonQuestions, neighbours, relatedLessons } from "@/content/curriculum";
 import { labBySlug } from "@/labs/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { Mascot } from "@/components/Mascot";
 import { LessonQuiz } from "@/learn/LessonQuiz";
 import { LessonWidget } from "@/widgets/LessonWidget";
 import { Reveal } from "@/components/Reveal";
+import { PyCode } from "@/components/PyCode";
+import { TypePractice } from "@/components/TypePractice";
 import { absoluteUrl, site } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -75,8 +77,8 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
       <p className="lead">{l.summary}</p>
 
       <nav aria-label="Lesson journey" className="row" style={{ gap: 6, margin: "6px 0 14px" }}>
-        {[["#play", "1 · Play"], ["#ideas-h", "2 · Key ideas"], ...(l.code ? [["#code-h", "3 · Code"]] : []), ["#mistakes-h", `${l.code ? 4 : 3} · Mistakes`], ["#quiz", `${l.code ? 5 : 4} · Quiz`]].map(([href, label], i) => (
-          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint", "chip-pink"][i]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
+        {[["#play", "1 · Play"], ["#ideas-h", "2 · Key ideas"], ...(l.code ? [["#code-h", "3 · Code"], ["#type", "4 · Type it"]] : []), ["#mistakes-h", `${l.code ? 5 : 3} · Mistakes`], ["#quiz", `${l.code ? 6 : 4} · Quiz`]].map(([href, label], i) => (
+          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint", "chip-pink", "chip-blue"][i]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
             {label}
           </a>
         ))}
@@ -117,9 +119,7 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
       {l.code && (
         <section aria-labelledby="code-h" className="section-tight">
           <h2 id="code-h">{l.code.title}</h2>
-          <pre className="code-block" aria-label="Python example">
-            <code>{l.code.src}</code>
-          </pre>
+          <PyCode src={l.code.src} />
           {l.code.output && (
             <>
               <p style={{ fontWeight: 800, margin: "12px 0 6px" }}>Output</p>
@@ -127,6 +127,9 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
             </>
           )}
           <p className="muted" style={{ fontSize: "0.92rem" }}>Every example on this site is run automatically to check that the output shown is what Python prints.</p>
+          <div id="type" style={{ marginTop: 22 }}>
+            <TypePractice id={`lesson:${l.slug}`} code={l.code.src} output={l.code.output} title="Type it yourself, then run it" />
+          </div>
         </section>
       )}
 
@@ -162,6 +165,23 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="related-h" className="section-tight">
+        <h2 id="related-h" style={{ fontSize: "1.4rem" }}>Related lessons</h2>
+        <div className="grid grid-3">
+          {relatedLessons(l.slug).map(({ module: rm, lesson: rl }) => (
+            <Link key={rl.slug} href={lessonPath(rm.slug, rl.slug)} className="panel link-card" style={{ padding: 16 }}>
+              <span className="muted" style={{ fontSize: "0.85rem", fontWeight: 700 }}>Module {rm.n} · {rl.minutes} min</span>
+              <strong style={{ fontSize: "1.08rem" }}>{rl.title}</strong>
+              <span style={{ fontSize: "0.92rem" }}>{rl.summary}</span>
+            </Link>
+          ))}
+        </div>
+        <p style={{ marginTop: 14 }}>
+          {l.code && <><Link href={`/practice?snippet=${l.slug}`}>Practise typing this lesson&apos;s code</Link> · </>}
+          <Link href="/glossary">AI and Python glossary</Link>
+        </p>
       </section>
 
       <nav className="row" aria-label="Lesson navigation" style={{ justifyContent: "space-between", marginTop: 28 }}>

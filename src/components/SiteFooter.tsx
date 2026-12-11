@@ -32,6 +32,8 @@ export function SiteFooter() {
             <ul>
               <li><Link href="/learn">Today&apos;s practice</Link></li>
               <li><Link href="/curriculum">Curriculum (6 modules)</Link></li>
+              <li><Link href="/practice">Python typing practice</Link></li>
+              <li><Link href="/glossary">AI and Python glossary</Link></li>
               <li><Link href="/live-classes">Live classes worldwide</Link></li>
               <li><Link href="/login">Student and teacher sign in</Link></li>
               <li><Link href="/roadmap">How to become an AI engineer</Link></li>

@@ -28,6 +28,7 @@ const m3 = () => import("./m3");
 const m4 = () => import("./m4");
 const m5 = () => import("./m5");
 const m6 = () => import("./m6");
+const m7 = () => import("./m7");
 
 /** One interactive explorer per curriculum lesson (code-split per module). */
 export const WIDGETS: Record<string, ComponentType> = {
@@ -74,6 +75,14 @@ export const WIDGETS: Record<string, ComponentType> = {
   "cross-validation-grid-search": w(m6, "KFoldLab"),
   "evaluation-metrics": w(m6, "ThresholdLab"),
   pipelines: w(m6, "PipelineLab"),
+  "dynamic-programming": w(m7, "LcsTable"),
+  "shortest-paths": w(m7, "DijkstraViz"),
+  "reshape-and-stack": w(m7, "ReshapeLab"),
+  "reading-writing-data": w(m7, "CsvLab"),
+  discretization: w(m7, "BinningLab"),
+  "regression-trees": w(m7, "RegTreeLab"),
+  "support-vector-machines": w(m7, "SvmLab"),
+  "training-neural-networks": w(m7, "XorTrainer"),
 };
 
 const KEY = "learnfun-challenges";

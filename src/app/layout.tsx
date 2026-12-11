@@ -43,6 +43,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "LearnFun AI Lab", description: site.description },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
+  // Google Search Console: the HTML file in /public verifies the live domain; this meta tag is an
+  // alternative for other domains (set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code Google gives you).
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = {

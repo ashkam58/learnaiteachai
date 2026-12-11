@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ALL_LESSONS } from "@/content/curriculum";
+import { TYPING_SNIPPETS } from "@/content/typing";
 
 const root = path.resolve(__dirname, "..");
 const py =
@@ -39,5 +40,13 @@ describe.skipIf(!py)("lesson code examples run and print what the lesson says", 
         console.log(`--- ${lesson.slug} (no expected output recorded) ---\n${out}`);
       }
     }, 130_000);
+  }
+  for (const snip of TYPING_SNIPPETS) {
+    it(`typing/${snip.id}`, async () => {
+      const file = path.join(work, `typing-${snip.id}.py`);
+      writeFileSync(file, snip.code, "utf8");
+      const { stdout: out } = await run(py!, ["-I", file], { cwd: work, encoding: "utf8", timeout: 60_000 });
+      expect(norm(out)).toBe(norm(snip.output));
+    }, 70_000);
   }
 });

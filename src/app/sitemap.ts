@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/roadmap", priority: 0.9, freq: "monthly" },
     { path: "/resources", priority: 0.8, freq: "monthly" },
     { path: "/projects", priority: 0.7, freq: "monthly" },
+    { path: "/practice", priority: 0.8, freq: "weekly" },
+    { path: "/glossary", priority: 0.7, freq: "monthly" },
     { path: "/pricing", priority: 0.8, freq: "monthly" },
     { path: "/about", priority: 0.5, freq: "monthly" },
     { path: "/contact", priority: 0.6, freq: "monthly" },

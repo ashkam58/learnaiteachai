@@ -6,6 +6,8 @@ import { LessonPlayer } from "@/learn/LessonPlayer";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, site } from "@/lib/site";
 import { generatorsFor } from "@/practice";
+import { PyCode } from "@/components/PyCode";
+import { TypePractice } from "@/components/TypePractice";
 
 export const dynamicParams = false;
 
@@ -108,9 +110,10 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
           <h2 id="eng-corner">Engineer&apos;s corner</h2>
           <p className="muted">For teens and adults: the same idea as maths and Python.</p>
           <p className="equation" style={{ whiteSpace: "normal" }}>{lab.formula}</p>
-          <pre className="code-block" aria-label="Python example">
-            <code>{lab.code}</code>
-          </pre>
+          <PyCode src={lab.code} />
+          <div style={{ marginTop: 20 }}>
+            <TypePractice id={`lab:${lab.slug}`} code={lab.code} title="Type the Engineer's corner code" />
+          </div>
         </section>
 
         <section aria-labelledby="further">

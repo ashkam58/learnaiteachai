@@ -10,11 +10,24 @@ import { m4 } from "./m4-prep";
 import { m5 } from "./m5-features";
 import { m6 } from "./m6-ml";
 import type { Lesson, Module } from "./types";
+import { EXTRA_LESSONS } from "./extra";
 
 export { BOOKS };
 export type { Lesson, Module };
 
-export const MODULES: Module[] = [m1, m2, m3, m4, m5, m6];
+/** Insert the extra book topics after the lesson each one follows. */
+function withExtras(m: Module): Module {
+  const lessons: Lesson[] = [];
+  const pending = (after: string) => EXTRA_LESSONS.filter((x) => x.module === m.slug && x.after === after).map((x) => x.lesson);
+  const place = (l: Lesson) => {
+    lessons.push(l);
+    for (const extra of pending(l.slug)) place(extra);
+  };
+  m.lessons.forEach(place);
+  return { ...m, lessons };
+}
+
+export const MODULES: Module[] = [m1, m2, m3, m4, m5, m6].map(withExtras);
 
 export const ALL_LESSONS: { module: Module; lesson: Lesson }[] = MODULES.flatMap((module) =>
   module.lessons.map((lesson) => ({ module, lesson })),
@@ -29,6 +42,23 @@ export function neighbours(slug: string) {
 }
 
 export const lessonPath = (moduleSlug: string, lessonSlug: string) => `/curriculum/${moduleSlug}/${lessonSlug}`;
+
+/** Up to 3 lessons that share a reference book chapter or module, excluding the lesson's direct neighbours. */
+export function relatedLessons(slug: string, n = 3) {
+  const me = lessonBySlug(slug);
+  if (!me) return [];
+  const { prev, next } = neighbours(slug);
+  const skip = new Set([slug, prev?.lesson.slug, next?.lesson.slug]);
+  const myBooks = new Set(me.lesson.refs.map((r) => r.book));
+  const score = (x: (typeof ALL_LESSONS)[number]) =>
+    x.lesson.refs.filter((r) => myBooks.has(r.book)).length * 2 + (x.module.slug === me.module.slug ? 1 : 0) + (x.lesson.lab && x.lesson.lab === me.lesson.lab ? 3 : 0);
+  return ALL_LESSONS.filter((x) => !skip.has(x.lesson.slug))
+    .map((x) => ({ x, s: score(x), d: Math.abs(ALL_LESSONS.indexOf(x) - ALL_LESSONS.indexOf(me)) }))
+    .filter((r) => r.s > 0)
+    .sort((a, b) => b.s - a.s || a.d - b.d)
+    .slice(0, n)
+    .map((r) => r.x);
+}
 
 /** Turn a lesson's authored quiz into Questions the practice engine can run. */
 export function lessonQuestions(lesson: Lesson): Question[] {
@@ -72,7 +102,7 @@ export interface Track {
 }
 
 const labItems = (slugs: LabSlug[]) => slugs.map((s) => `lab:${s}`);
-const moduleItems = (...mods: Module[]) => mods.flatMap((m) => m.lessons.map((l) => `lesson:${l.slug}`));
+const moduleItems = (...mods: Module[]) => mods.flatMap((m) => (moduleBySlug(m.slug) ?? m).lessons.map((l) => `lesson:${l.slug}`)); // merged modules include the extra lessons
 
 export const TRACKS: Track[] = [
   {

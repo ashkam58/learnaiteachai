@@ -1,0 +1,25 @@
+"use client";
+
+import { useState } from "react";
+
+export function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="py-copy"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        } catch {
+          /* clipboard blocked: nothing to do */
+        }
+      }}
+      aria-label="Copy code"
+    >
+      {done ? "Copied ✓" : "Copy"}
+    </button>
+  );
+}

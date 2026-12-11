@@ -13,7 +13,9 @@ The product plan, competitor research and architecture are in [docs/PLAN.md](doc
 |---|---|
 | Marketing | `/` home, `/live-classes`, `/pricing` (auto-detects currency: USD, INR, GBP, EUR, CAD, AUD, AED), `/about`, `/contact` |
 | Play-first labs | `/learn` daily hub, `/learn/[lab]` 7 interactive labs with practice rounds |
-| Curriculum | `/curriculum`, `/curriculum/[module]`, `/curriculum/[module]/[lesson]`: 6 modules, 43 lessons, ~200 quiz questions |
+| Curriculum | `/curriculum`, `/curriculum/[module]`, `/curriculum/[module]/[lesson]`: 6 modules, 51 lessons, 221 quiz questions, a playground per lesson |
+| Type and practise | `/practice` Python typing trainer (colour-coded code, visible indentation, WPM/accuracy, then run it); also under every lesson |
+| Glossary | `/glossary`: 97 AI and Python terms, each linked to its lesson (DefinedTermSet structured data) |
 | Study guides | `/roadmap` (9 stages + 12-month plan linked to the modules), `/resources`, `/projects` |
 | Accounts | `/login`, `/setup` (first admin, one time), `/my` student portal, `/teach` teacher portal |
 | Local parent view | `/dashboard` (progress on this device + answer key for every question template) |
@@ -25,14 +27,24 @@ to read next (links go to official pages or the authors' free online editions):
 | Module | Lessons | Reference books |
 |---|---|---|
 | 1 Python Foundations | 6 | Miller & Ranum; Goodrich, Tamassia & Goldwasser |
-| 2 Algorithms and Data Structures | 8 | Goodrich et al.; Miller & Ranum |
-| 3 Data Analysis (NumPy, pandas, Matplotlib) | 6 | Bernd Klein, *Python Data Analysis* |
-| 4 Data Preparation | 7 | Jason Brownlee, *Data Preparation for ML*; Müller & Guido |
+| 2 Algorithms and Data Structures | 10 | Goodrich et al.; Miller & Ranum |
+| 3 Data Analysis (NumPy, pandas, Matplotlib) | 8 | Bernd Klein, *Python Data Analysis* |
+| 4 Data Preparation | 8 | Jason Brownlee, *Data Preparation for ML*; Müller & Guido |
 | 5 Feature Engineering | 6 | Zheng & Casari; Müller & Guido |
-| 6 Machine Learning with scikit-learn | 10 | Müller & Guido; Bernd Klein, *Machine Learning with Python* |
+| 6 Machine Learning with scikit-learn | 13 | Müller & Guido; Bernd Klein, *Machine Learning with Python* |
 
 No text, code or exercises were copied from the books, and the PDFs are not part of the site.
-Every lesson has key ideas, a tested Python example, common mistakes, a try-it task and a quiz.
+Every lesson has an interactive playground with a challenge, key ideas, a colour-coded and tested
+Python example, a type-it-yourself trainer, common mistakes, a try-it task, a quiz and related lessons.
+
+### Google Search Console
+1. Deploy, and set `NEXT_PUBLIC_SITE_URL` to the real domain (canonical URLs, sitemap and social cards use it).
+2. Verification is already in place: `public/google93d76f5a51b295fa.html` is served at
+   `https://<your-domain>/google93d76f5a51b295fa.html`. In Search Console choose **URL prefix**, enter the
+   domain and pick **HTML file**, then press Verify. (Alternative: the **HTML tag** method; put the
+   `content` value in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` and redeploy.)
+3. In **Sitemaps**, submit `https://<your-domain>/sitemap.xml` (every lab, module, lesson, `/practice` and `/glossary`).
+4. Use **URL inspection → Request indexing** for the home page, `/curriculum` and `/practice` to speed up the first crawl.
 
 ### Teacher and student accounts
 1. Set `ADMIN_SETUP_KEY` and open `/setup` once to create the admin account.

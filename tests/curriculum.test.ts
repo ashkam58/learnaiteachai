@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALL_LESSONS, BOOKS, MODULES, TRACKS, itemInfo, lessonQuestionById, lessonQuestions } from "@/content/curriculum";
+import { ALL_LESSONS, BOOKS, MODULES, TRACKS, itemInfo, lessonBySlug, lessonPath, lessonQuestionById, lessonQuestions } from "@/content/curriculum";
+import { LABS } from "@/labs/registry";
 
 describe("curriculum content", () => {
   it("has unique module and lesson slugs", () => {
@@ -64,5 +65,35 @@ describe("lesson playgrounds", () => {
     const keys = [...src.matchAll(/^\s+"?([a-z0-9-]+)"?: w\(/gm)].map((m) => m[1]);
     for (const { lesson } of ALL_LESSONS) expect(keys, lesson.slug).toContain(lesson.slug);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe("glossary, related lessons and typing practice", () => {
+  it("every glossary term links to a real lesson or lab, with no duplicates", async () => {
+    const { allTerms } = await import("@/content/glossary");
+    const terms = allTerms();
+    expect(terms.length).toBeGreaterThan(60);
+    const paths = new Set([...ALL_LESSONS.map(({ module, lesson }) => lessonPath(module.slug, lesson.slug)), ...LABS.map((l) => `/learn/${l.slug}`)]);
+    for (const t of terms) expect(paths.has(t.href), `${t.term} → ${t.href}`).toBe(true);
+    expect(new Set(terms.map((t) => t.term.toLowerCase())).size).toBe(terms.length);
+  });
+
+  it("every lesson has at least one related lesson", async () => {
+    const { relatedLessons } = await import("@/content/curriculum");
+    for (const { lesson } of ALL_LESSONS) expect(relatedLessons(lesson.slug).length, lesson.slug).toBeGreaterThan(0);
+  });
+
+  it("typing snippets have unique ids that don't clash with lesson slugs", async () => {
+    const { TYPING_SNIPPETS } = await import("@/content/typing");
+    const ids = TYPING_SNIPPETS.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(lessonBySlug(id)).toBeUndefined();
+  });
+});
+
+describe("tracks", () => {
+  it("the AI engineer track includes every lesson, extras too", () => {
+    const eng = TRACKS.find((t) => t.id === "ai-engineer")!;
+    for (const { lesson } of ALL_LESSONS) expect(eng.items, lesson.slug).toContain(`lesson:${lesson.slug}`);
   });
 });
