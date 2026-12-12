@@ -3,12 +3,13 @@ import { controlFlowSteps } from "./control-flow";
 import TRACES from "./traces.json";
 import type { StepLesson, TraceFrame } from "./types";
 import { variablesSteps } from "./variables";
+import { biasSteps, chatbotsSteps, whatIsAiSteps } from "./ai-everyone";
 
 export type * from "./types";
 export { askFrame, traceKey } from "./logic";
 
-/** Lessons rebuilt as interactive step lessons (the pilot: Python Foundations 1.1 and 1.2). */
-export const STEP_LESSONS: StepLesson[] = [variablesSteps, controlFlowSteps];
+/** Lessons built as interactive step lessons: AI for Everyone, and Python Foundations 1.1 and 1.2. */
+export const STEP_LESSONS: StepLesson[] = [whatIsAiSteps, chatbotsSteps, biasSteps, variablesSteps, controlFlowSteps];
 
 export const stepLessonFor = (slug: string) => STEP_LESSONS.find((s) => s.lesson === slug);
 

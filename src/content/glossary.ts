@@ -11,6 +11,9 @@ export interface GlossaryTerm {
 
 /** Terms from the curriculum, each linked to the lesson that teaches it. */
 const CURRICULUM_TERMS: [term: string, def: string, lesson: string][] = [
+  ["Artificial intelligence (AI)", "Computer systems that do tasks we link with intelligence, like recognising faces or writing text. Most of today's AI learns its rules from examples instead of following rules people wrote.", "what-is-ai"],
+  ["Hallucination", "When an AI model, especially a chatbot, gives a fluent, confident answer that is false or made up.", "why-chatbots-make-things-up"],
+  ["Data bias", "When a model works worse for some people or situations because its training data left them out or copied unfair past decisions.", "bias-comes-from-data"],
   ["Variable", "A name that refers to a value, like score = 10.", "variables-and-types"],
   ["Indentation", "The spaces at the start of a line. Python uses them to group the lines inside an if, for, while, def or class.", "control-flow"],
   ["Function", "A named, reusable block of code that takes inputs (parameters) and can return a result.", "functions"],

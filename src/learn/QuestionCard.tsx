@@ -5,6 +5,7 @@ import type { ChoiceStep, NumberStep, OrderStep, Question, RoundKind, Step } fro
 import { close, fmt, parseNumber } from "@/practice/helpers";
 import { CONCEPTS } from "@/practice";
 import { useProgress } from "@/lib/store";
+import { itemOf, track } from "@/lib/track";
 import { sound } from "@/lib/audio";
 import { burst, praiseWord } from "@/lib/fx";
 import { canSpeak, speak, stopSpeaking } from "@/lib/voice";
@@ -91,6 +92,7 @@ export function QuestionCard({
     if (right) {
       burst(tryCount === 1 ? praiseWord(streak) : "GOT IT!", tryCount === 1 ? "yellow" : "mint");
     }
+    track({ k: "answer", i: itemOf(String(q.lab)), c: q.gen, ok: right ? 1 : 0, t: tryCount, r: round });
     recordAttempt({
       qid: q.id,
       gen: q.gen,

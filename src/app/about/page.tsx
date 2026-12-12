@@ -64,8 +64,11 @@ export default function AboutPage() {
       <section className="panel" aria-labelledby="privacy">
         <h2 id="privacy" style={{ fontSize: "1.5rem" }}>Privacy, honestly</h2>
         <ul style={{ margin: 0, paddingLeft: "1.2em" }}>
-          <li>No account, no ads, no tracking pixels in the learning area.</li>
-          <li>Progress is stored only in your browser (localStorage). You can export or delete it from the parent dashboard.</li>
+          <li>No account needed, no ads, no third-party tracking pixels or cookies.</li>
+          <li>Progress is stored in your browser (localStorage). You can export or delete it from the parent dashboard.</li>
+          <li>
+            To improve lessons, the site counts anonymous learning events: which lesson parts are started and finished, and whether questions were answered right. They are tied to a random id made in your browser, not to a name (except for students signed in to a LearnFun class, whose teacher already sees their progress), and we never store anything typed into an answer or your IP address. Browsers set to &ldquo;do not track&rdquo; send nothing, and a parent can switch it off on the <Link href="/dashboard">parent dashboard</Link>. Counts are deleted after about 13 months.
+          </li>
           <li>Read-aloud uses your device&apos;s own voices. The optional microphone in the Token lab uses your browser&apos;s speech service.</li>
         </ul>
       </section>

@@ -130,6 +130,7 @@ export const variablesSteps: StepLesson = {
           title: "Sort the values",
           q: "Every value has a type. Drag each value into its box (or tap a value, then tap a box).",
           buckets: ["int", "float", "str", "bool"],
+          miss: "Look again: quotes? a decimal point? a capital T or F?",
           items: [
             { t: "42", b: 0 },
             { t: "3.5", b: 1 },

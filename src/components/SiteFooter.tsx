@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LABS } from "@/labs/registry";
+import { ALL_LESSONS, MODULES } from "@/content/curriculum";
 import { phoneLink, site, whatsappLink } from "@/lib/site";
 import { IconWhatsApp } from "./Icons";
 
@@ -31,7 +32,7 @@ export function SiteFooter() {
             <h2>Explore</h2>
             <ul>
               <li><Link href="/learn">Today&apos;s practice</Link></li>
-              <li><Link href="/curriculum">Curriculum (7 modules, 58 lessons)</Link></li>
+              <li><Link href="/curriculum">Curriculum ({MODULES.length} modules, {ALL_LESSONS.length} lessons)</Link></li>
               <li><Link href="/practice">Python typing and coding practice</Link></li>
               <li><Link href="/ask">Ask a teacher or share a project</Link></li>
               <li><Link href="/glossary">AI and Python glossary</Link></li>

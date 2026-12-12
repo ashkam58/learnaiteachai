@@ -21,6 +21,7 @@ export default async function TeachLayout({ children }: { children: React.ReactN
           <Link href="/teach/inbox" className={`btn btn-sm${unread ? " btn-yellow" : ""}`}>
             Inbox{unread ? ` (${unread})` : ""}
           </Link>
+          <Link href="/teach/health" className="btn btn-sm">Content health</Link>
           {user.role === "admin" && <Link href="/teach/team" className="btn btn-sm">Team</Link>}
           <Link href="/curriculum" className="btn btn-sm btn-flat">Curriculum</Link>
           <Link href="/dashboard" className="btn btn-sm btn-flat">Answer key</Link>

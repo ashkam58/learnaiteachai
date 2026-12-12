@@ -100,6 +100,26 @@ const MIGRATIONS: string[][] = [
     )`,
     `CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created_at)`,
   ],
+  [
+    // anonymous learning analytics: what learners start, finish and get right (see src/server/events.ts).
+    // "device" is a random id made in the browser; no names, emails or IP addresses are stored.
+    `CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at INTEGER NOT NULL,
+      device TEXT NOT NULL,
+      student_id TEXT,
+      kind TEXT NOT NULL CHECK (kind IN ('part_start', 'card', 'part_done', 'answer', 'quiz_done', 'exercise')),
+      item TEXT NOT NULL,
+      part TEXT,
+      card TEXT,
+      ok INTEGER,
+      tries INTEGER,
+      score REAL,
+      mode TEXT
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind, at)`,
+    `CREATE INDEX IF NOT EXISTS idx_events_device ON events(device, card, at)`,
+  ],
 ];
 
 let client: Client | undefined;

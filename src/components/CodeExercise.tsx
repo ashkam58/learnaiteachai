@@ -7,6 +7,7 @@ import { sound } from "@/lib/audio";
 import { burst, confetti } from "@/lib/fx";
 import { useProgress } from "@/lib/store";
 import { syncAttempt } from "@/lib/sync";
+import { track } from "@/lib/track";
 import { FRIENDLY_ERRORS, runPython, warmPython, type PyResult } from "@/lib/pyRunner";
 import type { Exercise } from "@/content/exercises/types";
 
@@ -87,6 +88,7 @@ export function CodeExercise({ ex }: { ex: Exercise }) {
     setStatus("");
     if (m === "check") {
       const pass = r.ok && r.checks.length > 0 && r.checks.every((c) => c.pass);
+      track({ k: "exercise", i: `lesson:${ex.lesson}`, ok: pass ? 1 : 0, t: fails + 1 });
       syncAttempt({
         lab: `lesson:${ex.lesson}`,
         qid: `${ex.lesson}#code`,

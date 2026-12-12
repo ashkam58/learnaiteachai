@@ -111,7 +111,7 @@ export default function BookMapPage() {
         <ol className="next-list">
           {NEXT_LESSONS.map((n) => (
             <li key={n.title}>
-              <b>{n.title}</b> <span className="chip">Module {n.module}: {MODULES[n.module - 1]?.title}</span>
+              <b>{n.title}</b> <span className="chip">Module {n.module}: {MODULES.find((m) => m.n === n.module)?.title}</span>
               <div className="muted" style={{ fontSize: "0.9rem" }}>From: {n.from}</div>
             </li>
           ))}

@@ -1,15 +1,10 @@
 "use client";
 
 import { useRef, type PointerEvent as RPointerEvent } from "react";
-import { branchTaken, pyRange, RANGE_STEP_MAX, type VisualState } from "@/content/steps/logic";
+import { appendWord, branchTaken, greedyText, nextOptions, pyRange, RANGE_STEP_MAX, thresholdStats, type VisualState } from "@/content/steps/logic";
+export { initialState } from "@/content/steps/logic";
 import type { TraceFrame, Visual } from "@/content/steps/types";
 
-export function initialState(v: Visual): VisualState {
-  if (v.kind === "dots") return { kind: "dots", n: v.n, d: v.d };
-  if (v.kind === "slice") return { kind: "slice", start: v.start, stop: v.stop, text: v.text };
-  if (v.kind === "range") return { kind: "range", start: v.start, stop: v.stop, step: v.step };
-  return { kind: "branch", value: v.value, branch: branchTaken(v.branches, v.value) };
-}
 
 function Slider({ label, value, min, max, onChange, disabled }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; disabled?: boolean }) {
   return (
@@ -226,7 +221,147 @@ function BranchViz({ v, s, set }: { v: Extract<Visual, { kind: "branch" }>; s: E
   );
 }
 
+/* ---------- a one-rule model: slide the line, count the mistakes (per group) ---------- */
+
+function ThresholdViz({ v, s, set }: { v: Extract<Visual, { kind: "threshold" }>; s: Extract<VisualState, { kind: "threshold" }>; set: (s: VisualState) => void }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const dragging = useRef(false);
+  const groups = v.groups?.length ? v.groups : [""];
+  const st = thresholdStats(v, s.t);
+  const W = 640;
+  const pad = 30;
+  const lane = 64;
+  const H = groups.length * lane + 46;
+  const X = (n: number) => pad + ((n - v.min) / (v.max - v.min)) * (W - pad * 2);
+  const fromX = (clientX: number) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((clientX - r.left) / r.width) * W;
+    return Math.round(Math.max(v.min, Math.min(v.max, v.min + ((x - pad) / (W - pad * 2)) * (v.max - v.min))));
+  };
+  const move = (e: RPointerEvent) => {
+    if (!dragging.current || v.locked) return;
+    const t = fromX(e.clientX);
+    if (t !== s.t) set({ kind: "threshold", t });
+  };
+  return (
+    <div className="sv sv-threshold">
+      {!v.locked && <Slider label={`rule: ${v.labels[1]} if ${v.feature} ≥`} value={s.t} min={v.min} max={v.max} onChange={(t) => set({ kind: "threshold", t })} />}
+      <svg
+        ref={svg}
+        viewBox={`0 0 ${W} ${H}`}
+        className="th-svg"
+        role="img"
+        aria-label={`Rule: ${v.labels[1]} if ${v.feature} is at least ${s.t}. ${st.total} mistakes.`}
+        onPointerDown={(e) => {
+          if (v.locked) return;
+          dragging.current = true;
+          (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+          set({ kind: "threshold", t: fromX(e.clientX) });
+        }}
+        onPointerMove={move}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+        style={{ touchAction: v.locked ? "auto" : "none", cursor: v.locked ? "default" : "ew-resize" }}
+      >
+        <rect x={X(s.t)} y={4} width={Math.max(0, X(v.max) - X(s.t) + 10)} height={groups.length * lane} className="th-yes" />
+        {groups.map((g, gi) => {
+          const y = gi * lane + lane / 2 + 4;
+          return (
+            <g key={gi}>
+              {g && (
+                <text x={pad - 22} y={gi * lane + 16} className="th-lane">
+                  {g}: {st.byGroup[gi]} wrong
+                </text>
+              )}
+              <line x1={pad - 10} x2={W - pad + 10} y1={y} y2={y} className="th-axis" />
+              {v.items.map((it, i) =>
+                (it.g ?? 0) === gi ? (
+                  <g key={i} transform={`translate(${X(it.v)}, ${y + ((i % 3) - 1) * 9})`}>
+                    {st.wrong[i] && <circle r={13} className="th-wrong" />}
+                    <circle r={8} className={it.y ? "th-pos" : "th-neg"} />
+                  </g>
+                ) : null,
+              )}
+            </g>
+          );
+        })}
+        <g className="th-rule">
+          <line x1={X(s.t)} x2={X(s.t)} y1={0} y2={groups.length * lane + 8} />
+          <text x={X(s.t)} y={groups.length * lane + 26}>
+            {v.feature} ≥ {s.t}
+          </text>
+        </g>
+        <text x={pad - 10} y={H - 4} className="th-scale">{v.min}</text>
+        <text x={W - pad + 10} y={H - 4} className="th-scale" textAnchor="end">{v.max}</text>
+      </svg>
+      <div className="sv-readout" aria-live="polite">
+        <span className="th-key">
+          <i className="th-dot th-pos" /> {v.labels[1]} <i className="th-dot th-neg" /> {v.labels[0]} <i className="th-dot th-wrong-key" /> model is wrong
+        </span>
+        <span>
+          Mistakes: <b>{st.total}</b> of {v.items.length}
+          {groups.length > 1 && <> ({groups.map((g, i) => `${g} ${st.byGroup[i]}`).join(", ")})</>}
+        </span>
+      </div>
+      {!v.locked && <p className="sv-tip">Drag across the picture or use the slider. Everything in the shaded part is called “{v.labels[1]}”.</p>}
+    </div>
+  );
+}
+
+/* ---------- next-word prediction ---------- */
+
+function NextWordViz({ v, s, set }: { v: Extract<Visual, { kind: "nextword" }>; s: Extract<VisualState, { kind: "nextword" }>; set: (s: VisualState) => void }) {
+  const options = nextOptions(v, s.text);
+  const playing = useRef(false);
+  const autoplay = async () => {
+    if (playing.current) return;
+    playing.current = true;
+    let text = v.start;
+    set({ kind: "nextword", text });
+    const end = greedyText(v);
+    while (text !== end) {
+      await new Promise((r) => setTimeout(r, 650));
+      text = appendWord(text, nextOptions(v, text)[0].w);
+      set({ kind: "nextword", text });
+    }
+    playing.current = false;
+  };
+  return (
+    <div className="sv sv-nextword">
+      <p className="nw-text" aria-live="polite">
+        <span className="muted">{v.start}</span>
+        {s.text.slice(v.start.length)}
+        {options.length > 0 && <span className="nw-cursor" aria-hidden>▌</span>}
+      </p>
+      {options.length ? (
+        <div className="nw-options" role="group" aria-label="Likely next words">
+          {options.map((o) => (
+            <button key={o.w} type="button" className="nw-opt" onClick={() => set({ kind: "nextword", text: appendWord(s.text, o.w) })}>
+              <span className="nw-word">{o.w}</span>
+              <span className="nw-bar" style={{ width: `${Math.round(o.p * 100)}%` }} aria-hidden />
+              <span className="nw-p">{Math.round(o.p * 100)}%</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="muted" style={{ margin: 0 }}>(end of the answer)</p>
+      )}
+      <div className="row" style={{ gap: 8 }}>
+        <button type="button" className="btn btn-sm btn-blue" onClick={autoplay}>
+          Always pick the most likely word
+        </button>
+        <button type="button" className="btn btn-sm btn-flat" onClick={() => set({ kind: "nextword", text: v.start })} disabled={s.text === v.start}>
+          Start again
+        </button>
+      </div>
+      <p className="sv-tip">The percentages are made up to show the idea; a real model weighs tens of thousands of possible next words.</p>
+    </div>
+  );
+}
+
 export function VisualView({ visual, state, onChange }: { visual: Visual; state: VisualState; onChange: (s: VisualState) => void }) {
+  if (visual.kind === "threshold" && state.kind === "threshold") return <ThresholdViz v={visual} s={state} set={onChange} />;
+  if (visual.kind === "nextword" && state.kind === "nextword") return <NextWordViz v={visual} s={state} set={onChange} />;
   if (visual.kind === "dots" && state.kind === "dots") return <DotsViz v={visual} s={state} set={onChange} />;
   if (visual.kind === "slice" && state.kind === "slice") return <SliceViz v={visual} s={state} set={onChange} />;
   if (visual.kind === "range" && state.kind === "range") return <RangeViz v={visual} s={state} set={onChange} />;

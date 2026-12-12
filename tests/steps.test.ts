@@ -12,9 +12,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { ALL_LESSONS } from "@/content/curriculum";
+import { ALL_LESSONS, lessonBySlug } from "@/content/curriculum";
 import { STEP_LESSONS, askFrame, traceKey } from "@/content/steps";
-import { fillBlanks, goalMet, reachable, sameOutput, splitBlanks } from "@/content/steps/logic";
+import { fillBlanks, goalMetFor, initialState, reachable, sameOutput, splitBlanks } from "@/content/steps/logic";
 import type { StepDef, TraceFrame } from "@/content/steps/types";
 import { GENERATORS, makeQuestion } from "@/practice";
 
@@ -64,22 +64,27 @@ describe("step lessons: structure", () => {
       if (s.kind === "sort") for (const it of s.items) expect(it.b >= 0 && it.b < s.buckets.length, at).toBe(true);
       if (s.kind === "explore") {
         let ok = false;
-        for (const st of reachable(s.visual)) if (goalMet(s.goal, st)) { ok = true; break; }
+        for (const st of reachable(s.visual)) if (goalMetFor(s.visual, s.goal, st)) { ok = true; break; }
         expect(ok, `${at}: goal can't be reached with the controls`).toBe(true);
         // and it must not already be solved when the card opens
-        const v = s.visual;
-        const start =
-          v.kind === "dots" ? { kind: "dots" as const, n: v.n, d: v.d }
-          : v.kind === "slice" ? { kind: "slice" as const, start: v.start, stop: v.stop, text: v.text }
-          : v.kind === "range" ? { kind: "range" as const, start: v.start, stop: v.stop, step: v.step }
-          : null;
-        if (start) expect(goalMet(s.goal, start), `${at} starts solved`).toBe(false);
+        expect(goalMetFor(s.visual, s.goal, initialState(s.visual)), `${at} starts solved`).toBe(false);
       }
     }
   });
 
   it("drill generators exist for every step lesson", () => {
-    for (const l of STEP_LESSONS) expect(GENERATORS.filter((g) => g.lab === `lesson:${l.lesson}`).length, l.lesson).toBeGreaterThanOrEqual(6);
+    for (const l of STEP_LESSONS) {
+      const coding = lessonBySlug(l.lesson)?.module.coding !== false;
+      expect(GENERATORS.filter((g) => g.lab === `lesson:${l.lesson}`).length, l.lesson).toBeGreaterThanOrEqual(coding ? 6 : 2);
+    }
+  });
+
+  it("no-code lessons use no code cards", () => {
+    for (const x of allSteps()) {
+      if (lessonBySlug(x.lesson)?.module.coding !== false) continue;
+      expect(["predict", "blank", "trace", "run"], where(x)).not.toContain(x.s.kind);
+      if (x.s.kind === "order" || x.s.kind === "bug") expect(x.s.plain, `${where(x)} should be plain text`).toBe(true);
+    }
   });
 });
 
@@ -147,7 +152,8 @@ describe.skipIf(!py)("step lessons and drills: real Python", () => {
       traceJobs.set(k, { at: id, ask: s.ask });
     }
   }
-  const pyGens = GENERATORS.filter((g) => g.lab.startsWith("lesson:"));
+  // Python drills print their answer; no-code drills (AI for Everyone) show tables instead
+  const pyGens = GENERATORS.filter((g) => g.lab.startsWith("lesson:") && lessonBySlug(g.lab.slice(7))?.module.coding !== false);
   const genExpect = new Map<string, { kind: "number"; v: number } | { kind: "choice"; v: string }>();
   for (const g of pyGens)
     for (let seed = 1; seed <= SEEDS; seed++) {

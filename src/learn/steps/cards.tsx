@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { askFrame, fillBlanks, goalMet, reachable, sameOutput, type VisualState } from "@/content/steps/logic";
+import { askFrame, fillBlanks, goalMetFor, reachable, sameOutput, type VisualState } from "@/content/steps/logic";
 import type {
   BlankStep,
   BugStep,
@@ -223,7 +223,7 @@ export function OrderCard({ step, done, reveal, report }: CardProps<OrderStep>) 
             <button
               key={li}
               type="button"
-              className={`parsons-line mono${badAt === k ? " is-bad" : ""}`}
+              className={`parsons-line${step.plain ? " is-plain" : " mono"}${badAt === k ? " is-bad" : ""}`}
               disabled={done}
               onClick={() => {
                 setPlaced(placed.filter((x) => x !== li));
@@ -242,7 +242,7 @@ export function OrderCard({ step, done, reveal, report }: CardProps<OrderStep>) 
             <button
               key={li}
               type="button"
-              className="parsons-line mono"
+              className={`parsons-line${step.plain ? " is-plain" : " mono"}`}
               onClick={() => {
                 setPlaced([...placed, li]);
                 setBadAt(null);
@@ -268,7 +268,7 @@ export function OrderCard({ step, done, reveal, report }: CardProps<OrderStep>) 
             });
           }}
         >
-          Check my program
+          {step.plain ? "Check the order" : "Check my program"}
         </button>
       )}
     </div>
@@ -279,14 +279,36 @@ export function OrderCard({ step, done, reveal, report }: CardProps<OrderStep>) 
 
 export function BugCard({ step, done, reveal, report }: CardProps<BugStep>) {
   const [tapped, setTapped] = useState<number[]>([]);
+  const tap = (n: number) => {
+    if (tapped.includes(n)) return;
+    setTapped([...tapped, n]);
+    report({
+      correct: n === step.line,
+      why: n === step.line ? undefined : step.plain ? "That one checks out. Look for the claim that couldn't be true." : `Line ${n} is fine as it is. Read the others slowly, symbol by symbol.`,
+      given: `line ${n}`,
+    });
+  };
+  if (step.plain) {
+    return (
+      <ol className="plain-lines" aria-label="Tap the sentence that is wrong">
+        {step.code.split("\n").map((line, i) => {
+          const n = i + 1;
+          const cls = (done || reveal) && n === step.line ? " is-bug" : tapped.includes(n) && n !== step.line ? " is-cleared" : "";
+          return (
+            <li key={n}>
+              <button type="button" className={`plain-line${cls}`} disabled={done} onClick={() => tap(n)}>
+                {line}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
   return (
     <CodeLines
       code={step.code}
-      onLine={done ? undefined : (n) => {
-        if (tapped.includes(n)) return;
-        setTapped([...tapped, n]);
-        report({ correct: n === step.line, why: n === step.line ? undefined : `Line ${n} is fine as it is. Read the others slowly, symbol by symbol.`, given: `line ${n}` });
-      }}
+      onLine={done ? undefined : tap}
       lineClass={(n) => ((done || reveal) && n === step.line ? "is-bug" : tapped.includes(n) && n !== step.line ? "is-cleared" : "")}
       label="Tap the line with the bug"
     />
@@ -316,7 +338,7 @@ export function SortCard({ step, done, report }: CardProps<SortStep>) {
       } else {
         misses.current += 1;
         sound.oops();
-        setMsg(`${step.items[i].t} isn't a ${step.buckets[b]}. Look at it again: quotes? a decimal point? a capital T or F?`);
+        setMsg(`Not quite: “${step.items[i].t}” doesn't belong in “${step.buckets[b]}”. ${step.miss ?? "Think about it once more."}`);
       }
     },
     { onMiss: () => setMsg("Let go over one of the boxes, or tap the value then tap a box.") },
@@ -326,12 +348,12 @@ export function SortCard({ step, done, report }: CardProps<SortStep>) {
       <div className="sort-tray" aria-label="Values to sort">
         {Object.keys(placed).length < step.items.length && step.items.map((it, i) =>
           placed[i] === undefined ? (
-            <span key={i} className={`token sort-token mono${dd.selected === String(i) ? " selected" : ""}`} style={{ opacity: dd.dragging === String(i) ? 0.3 : 1 }} {...dd.bind(String(i), <span className="sort-token mono">{it.t}</span>)}>
+            <span key={i} className={`token sort-token${step.plain ? " is-plain" : " mono"}${dd.selected === String(i) ? " selected" : ""}`} style={{ opacity: dd.dragging === String(i) ? 0.3 : 1 }} {...dd.bind(String(i), <span className={`sort-token${step.plain ? " is-plain" : " mono"}`}>{it.t}</span>)}>
               {it.t}
             </span>
           ) : (
             // keep the gap so the other values don't jump under the learner's finger
-            <span key={i} className="sort-token is-gone mono" aria-hidden>
+            <span key={i} className={`sort-token is-gone${step.plain ? " is-plain" : " mono"}`} aria-hidden>
               {it.t}
             </span>
           ),
@@ -343,7 +365,7 @@ export function SortCard({ step, done, report }: CardProps<SortStep>) {
           <div key={b} {...dd.zone(String(bi))} role="button" aria-label={`${b} box`} className={`${dd.zone(String(bi)).className} sort-bucket`}>
             <strong className="mono">{b}</strong>
             <div className="sort-in">
-              {step.items.map((it, i) => (placed[i] === bi ? <span key={i} className="sort-token is-in mono">{it.t}</span> : null))}
+              {step.items.map((it, i) => (placed[i] === bi ? <span key={i} className={`sort-token is-in${step.plain ? " is-plain" : " mono"}`}>{it.t}</span> : null))}
             </div>
           </div>
         ))}
@@ -369,7 +391,7 @@ export function ExploreCard({ step, done, report }: CardProps<ExploreStep>) {
     setState(s);
     moves.current += 1;
     if (moves.current >= 8) setCanShow(true);
-    if (!finished.current && goalMet(step.goal, s)) {
+    if (!finished.current && goalMetFor(step.visual, step.goal, s)) {
       finished.current = true;
       report({ correct: true, firstTry: true, given: describe(s) });
     }
@@ -380,7 +402,7 @@ export function ExploreCard({ step, done, report }: CardProps<ExploreStep>) {
   }, []);
   const showMe = () => {
     for (const s of reachable(step.visual)) {
-      if (goalMet(step.goal, s)) {
+      if (goalMetFor(step.visual, step.goal, s)) {
         finished.current = true;
         setState(s);
         report({ correct: true, firstTry: false, given: "shown" });
@@ -404,6 +426,8 @@ function describe(s: VisualState): string {
   if (s.kind === "dots") return `n=${s.n}, d=${s.d}`;
   if (s.kind === "slice") return `[${s.start}:${s.stop}]`;
   if (s.kind === "range") return `range(${s.start}, ${s.stop}, ${s.step})`;
+  if (s.kind === "threshold") return `threshold ${s.t}`;
+  if (s.kind === "nextword") return s.text.slice(-120);
   return `${s.value}`;
 }
 

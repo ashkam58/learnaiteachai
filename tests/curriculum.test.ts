@@ -59,11 +59,12 @@ describe("curriculum content", () => {
 });
 
 describe("lesson playgrounds", () => {
-  it("every lesson has an interactive playground registered", async () => {
+  it("every lesson has an interactive playground registered, or is a step lesson", async () => {
     const { readFileSync } = await import("node:fs");
+    const { stepLessonFor } = await import("@/content/steps");
     const src = readFileSync(new URL("../src/widgets/LessonWidget.tsx", import.meta.url), "utf8");
     const keys = [...src.matchAll(/^\s+"?([a-z0-9-]+)"?: w\(/gm)].map((m) => m[1]);
-    for (const { lesson } of ALL_LESSONS) expect(keys, lesson.slug).toContain(lesson.slug);
+    for (const { lesson } of ALL_LESSONS) if (!stepLessonFor(lesson.slug)) expect(keys, lesson.slug).toContain(lesson.slug);
     expect(new Set(keys).size).toBe(keys.length);
   });
 });
@@ -157,6 +158,6 @@ describe("book-by-book map", () => {
       }
     }
     expect(BOOK_MAP.map((b) => b.book).sort()).toEqual(["brownlee-data-prep", "downey-thinkpython", "goodrich-dsa", "klein-data-analysis", "klein-python-ml", "miller-pythonds", "muller-intro-ml", "zheng-feature-eng"]);
-    for (const n of NEXT_LESSONS) expect(MODULES[n.module - 1], n.title).toBeDefined();
+    for (const n of NEXT_LESSONS) expect(MODULES.find((m) => m.n === n.module), n.title).toBeDefined();
   });
 });

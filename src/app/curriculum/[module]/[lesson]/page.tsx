@@ -33,7 +33,10 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   const title = `${found.lesson.title} (${found.module.title})`;
   return {
     title,
-    description: `${found.lesson.summary} A short lesson with a playground, a Python example, a coding exercise you run in your browser, and a ${found.lesson.quiz.length}-question quiz.`,
+    description:
+      found.module.coding === false
+        ? `${found.lesson.summary} An interactive lesson with no coding: hands-on visuals, practice and a ${found.lesson.quiz.length}-question quiz.`
+        : `${found.lesson.summary} A short lesson with a playground, a Python example, a coding exercise you run in your browser, and a ${found.lesson.quiz.length}-question quiz.`,
     alternates: { canonical: lessonPath(module, lesson) },
     openGraph: { title, description: found.lesson.summary, url: lessonPath(module, lesson), type: "article" },
   };

@@ -9,9 +9,38 @@ import type { Step } from "@/practice/types";
 import { bestStreak, dueReviews, labStars, streakFrom, useHydrated, useProgress, type Attempt } from "@/lib/store";
 import { formatDuration, lastDays } from "@/lib/date";
 import { randomSeed } from "@/lib/rng";
+import { resetDeviceId } from "@/lib/track";
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const answerOf = (s: Step) => (s.kind === "choice" ? s.options[s.answer] : s.kind === "number" ? fmt(s.answer) + (s.unit ?? "") : s.answer.join(" → "));
+
+/** Parents choose whether this device sends anonymous learning counts (see About → Privacy). */
+function StatsSwitch() {
+  const share = useProgress((x) => x.settings.shareStats !== false);
+  const setSettings = useProgress((x) => x.setSettings);
+  const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { globalPrivacyControl?: boolean });
+  const browserSaysNo = nav?.globalPrivacyControl === true || nav?.doNotTrack === "1";
+  return (
+    <div className="toggle-row" style={{ margin: "0 0 12px" }}>
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontWeight: 600 }}>
+        <input
+          type="checkbox"
+          checked={share && !browserSaysNo}
+          disabled={browserSaysNo}
+          onChange={(e) => {
+            setSettings({ shareStats: e.target.checked });
+            if (!e.target.checked) resetDeviceId();
+          }}
+          style={{ width: 22, height: 22, marginTop: 2 }}
+        />
+        <span>
+          Share anonymous learning counts (which lesson parts are finished, which questions are answered right) so teachers can improve hard lessons. No names, no typed answers, no IP addresses.
+          {browserSaysNo && <span className="muted"> Your browser asks sites not to track it, so nothing is sent.</span>}
+        </span>
+      </label>
+    </div>
+  );
+}
 
 export function Dashboard() {
   const hydrated = useHydrated();
@@ -222,6 +251,7 @@ function Progress() {
       <div className="panel" style={{ marginTop: 20 }}>
         <h2 style={{ fontSize: "1.3rem" }}>Your data</h2>
         <p style={{ marginTop: 0 }}>Progress lives only in this browser. Export it to keep a backup or move to another device.</p>
+        <StatsSwitch />
         <div className="row">
           <button type="button" className="btn" onClick={exportData}>Export progress (.json)</button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>Import progress</button>

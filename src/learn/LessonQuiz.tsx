@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Question } from "@/practice/types";
 import { useHydrated, useProgress } from "@/lib/store";
 import { getMe } from "@/lib/sync";
+import { track } from "@/lib/track";
 import { burst, confetti } from "@/lib/fx";
 import { sound } from "@/lib/audio";
 import { PracticeRound } from "./PracticeRound";
@@ -44,6 +45,7 @@ export function LessonQuiz({
         onDone={(s) => {
           setScore(s);
           recordLesson(slug, s);
+          track({ k: "quiz_done", i: `lesson:${slug}`, s });
           if (s >= 0.7) {
             sound.levelUp();
             confetti();

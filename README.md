@@ -13,10 +13,11 @@ The product plan, competitor research and architecture are in [docs/PLAN.md](doc
 |---|---|
 | Marketing | `/` home, `/live-classes`, `/pricing` (auto-detects currency: USD, INR, GBP, EUR, CAD, AUD, AED), `/about`, `/contact` |
 | Play-first labs | `/learn` daily hub, `/learn/[lab]` 7 interactive labs with practice rounds |
-| Curriculum | `/curriculum`, `/curriculum/[module]`, `/curriculum/[module]/[lesson]`: 7 modules, 58 lessons, 252 quiz questions, a playground per lesson |
+| Curriculum | `/curriculum`, `/curriculum/[module]`, `/curriculum/[module]/[lesson]`: 8 modules (Module 0, AI for Everyone, needs no coding), 61 lessons, a playground or step-by-step player in every lesson, and quizzes |
 | Type and practise | `/practice` Python typing trainer (colour-coded code, visible indentation, WPM/accuracy, then run it); also under every lesson |
 | Learn by doing (pilot) | Python Foundations 1.1 and 1.2 are rebuilt as Brilliant-style **step lessons**: 3–4 short parts, each a run of cards where the learner acts on almost every card (predict the output, choose, fill the gap, build the program from lines, find the bug, drag values into boxes, move a visual to a goal, step through real Python, write real Python), then a 3-question skills check. Three paths (Explorer, Builder, Engineer) and **Test out** for people who already code. A **Drill** section generates fresh questions every round; misses return in the daily review. Plan for the rest: `docs/CONTENT-PLAN.md` |
 | Code it yourself | A real coding exercise in every lesson (58): learners write Python in a colour-coded editor and it runs **in their browser** (Pyodide, with numpy, pandas, scikit-learn and matplotlib). **Check** runs hidden tests with plain-language feedback; **Step through** replays the code line by line with every variable; hints, then a model answer after a real try. Endless loops are stopped after 12 s. Signed-in students' attempts reach `/teach` |
+| Learning analytics | Anonymous counts of what learners start, finish and get right (`src/lib/track.ts` → `/api/events` → `events` table): a random per-device id, no names, no typed answers, no IP addresses; nothing is sent when the browser asks not to be tracked, and parents can switch it off on `/dashboard`. Teachers read it at `/teach/health` (**Content health**): part completion, where people stop, hardest cards and questions, and answers a week later |
 | Ask a teacher | `/ask` form (question, project link, feedback, class enquiry; linked from the end of every lesson). Messages land in the password-protected `/teach/inbox` for admins and teachers |
 | Learn by teaching | Every lesson ends with **Teach Bit**: explain it in your own words (typed or spoken), then catch and fix the mistakes a beginner robot makes; earns a "Ready to teach" stamp and a shareable teach-back card. Teachers see the explanation in `/teach` |
 | Teach-in-a-box | `/curriculum/[module]/[lesson]/teach`: printable 45-minute plan per lesson (objectives, timings, misconceptions, pair teach-back, exit ticket, answer key); noindex, canonical to the lesson |
@@ -31,6 +32,7 @@ to read next (links go to official pages or the authors' free online editions):
 
 | Module | Lessons | Reference books |
 |---|---|---|
+| 0 AI for Everyone (no coding: what AI is, why chatbots make things up, bias from data) | 3 | *Elements of AI* (free); Janelle Shane, *You Look Like a Thing and I Love You* |
 | 1 Python Foundations | 6 | Downey, *Think Python* (3rd ed., the spine); Miller & Ranum; Goodrich, Tamassia & Goldwasser |
 | 2 Algorithms and Data Structures | 10 | Goodrich et al.; Miller & Ranum |
 | 3 Data Analysis (NumPy, pandas, Matplotlib) | 8 | Bernd Klein, *Python Data Analysis* |

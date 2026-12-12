@@ -46,7 +46,8 @@ print(json.dumps(out))
 
 describe("coding exercises", () => {
   it("every lesson has exactly one exercise, with hints and at least two checks", () => {
-    const lessons = new Set(ALL_LESSONS.map((x) => x.lesson.slug));
+    // modules marked coding: false (AI for Everyone) have no programming, so no exercises
+    const lessons = new Set(ALL_LESSONS.filter((x) => x.module.coding !== false).map((x) => x.lesson.slug));
     const seen = new Set<string>();
     for (const e of EXERCISES) {
       expect(lessons.has(e.lesson), `unknown lesson ${e.lesson}`).toBe(true);

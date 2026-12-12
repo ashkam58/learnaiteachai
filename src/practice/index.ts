@@ -9,6 +9,7 @@ import { tokenGens } from "./gens/tokens";
 import { nextWordGens } from "./gens/nextword";
 import { embedGens } from "./gens/embed";
 import { pythonGens } from "./gens/python";
+import { aiGens } from "./gens/ai";
 
 export const GENERATORS: Generator[] = [
   ...teachGens,
@@ -19,6 +20,7 @@ export const GENERATORS: Generator[] = [
   ...nextWordGens,
   ...embedGens,
   ...pythonGens,
+  ...aiGens,
 ];
 
 const BY_ID = new Map(GENERATORS.map((g) => [g.id, g]));
@@ -73,6 +75,11 @@ export const CONCEPTS: Record<string, string> = {
   "py-if": "if / elif / else",
   "py-while": "while loops",
   "py-break": "break",
+  "ai-rules": "Rules vs learning",
+  "ai-threshold": "Learning a rule",
+  "ai-next-word": "Next-word prediction",
+  "ai-checking": "Checking AI answers",
+  "ai-fairness": "Fairness and bias",
 };
 
 export function makeQuestion(gen: Generator, seed: number): Question {

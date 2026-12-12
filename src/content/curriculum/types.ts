@@ -1,6 +1,8 @@
 import type { LabSlug } from "@/labs/registry";
 
 export type BookId =
+  | "elements-of-ai"
+  | "shane-weirdness"
   | "downey-thinkpython"
   | "miller-pythonds"
   | "goodrich-dsa"
@@ -74,5 +76,7 @@ export interface Module {
   books: BookId[];
   outcomes: string[];
   project: { title: string; brief: string };
+  /** false for modules with no programming (no coding exercises, no typing practice). */
+  coding?: false;
   lessons: Lesson[];
 }

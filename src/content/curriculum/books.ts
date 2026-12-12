@@ -6,6 +6,24 @@ import type { Book, BookId } from "./types";
  * Links go to official pages or the authors' free online editions only.
  */
 export const BOOKS: Record<BookId, Book> = {
+  "elements-of-ai": {
+    id: "elements-of-ai",
+    title: "Elements of AI",
+    authors: "University of Helsinki and MinnaLearn",
+    publisher: "Free online course",
+    url: "https://www.elementsofai.com/",
+    freeOnline: true,
+    covers: "What AI is, problem solving, real-world AI, machine learning, neural networks and AI's implications for society, for people with no coding background",
+  },
+  "shane-weirdness": {
+    id: "shane-weirdness",
+    title: "You Look Like a Thing and I Love You",
+    authors: "Janelle Shane",
+    publisher: "Voracious (Hachette), November 2019",
+    url: "https://hachettebookgroup.com/titles/janelle-shane/you-look-like-a-thing-and-i-love-you/9780316525237",
+    freeOnline: false,
+    covers: "Funny, real examples of AI getting things wrong, and why: narrow data, shortcuts and confident mistakes",
+  },
   "downey-thinkpython": {
     id: "downey-thinkpython",
     title: "Think Python (3rd ed.)",

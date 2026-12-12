@@ -3,6 +3,7 @@ import { createRng, hashString } from "@/lib/rng";
 import { mcq, numStep, orderStep } from "@/practice/helpers";
 import type { Question, Step } from "@/practice/types";
 import { BOOKS } from "./books";
+import { m0 } from "./m0-ai-everyone";
 import { m1 } from "./m1-python";
 import { m2 } from "./m2-dsa";
 import { m3 } from "./m3-data";
@@ -28,7 +29,7 @@ function withExtras(m: Module): Module {
   return { ...m, lessons };
 }
 
-export const MODULES: Module[] = [m1, m2, m3, m4, m5, m6, m7].map(withExtras);
+export const MODULES: Module[] = [m0, m1, m2, m3, m4, m5, m6, m7].map(withExtras);
 
 export const ALL_LESSONS: { module: Module; lesson: Lesson }[] = MODULES.flatMap((module) =>
   module.lessons.map((lesson) => ({ module, lesson })),
@@ -111,7 +112,7 @@ export const TRACKS: Track[] = [
     title: "AI Explorers",
     ages: "8–12",
     description: "Season 1 labs: data, neurons, learning, vision and language, through play.",
-    items: labItems(LABS.map((l) => l.slug)),
+    items: [...moduleItems(m0), ...labItems(LABS.map((l) => l.slug))],
   },
   {
     id: "python-and-data",
@@ -125,7 +126,7 @@ export const TRACKS: Track[] = [
     title: "AI & Machine Learning Engineer",
     ages: "15+ and adults",
     description: "The full path: labs, Python, algorithms, data analysis, data preparation, feature engineering and machine learning.",
-    items: [...labItems(LABS.map((l) => l.slug)), ...moduleItems(m1, m2, m3, m4, m5, m6, m7)],
+    items: [...moduleItems(m0), ...labItems(LABS.map((l) => l.slug)), ...moduleItems(m1, m2, m3, m4, m5, m6, m7)],
   },
 ];
 

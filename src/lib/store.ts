@@ -41,6 +41,8 @@ export interface Settings {
   narrate: boolean;
   volume: number; // 0..1
   lens: Lens;
+  /** Send anonymous learning stats (src/lib/track.ts). Missing means yes; browsers' "do not track" always wins. */
+  shareStats?: boolean;
 }
 
 interface State {

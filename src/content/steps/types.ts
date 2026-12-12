@@ -42,6 +42,32 @@ export type Visual =
       max?: number;
     }
   | {
+      /**
+       * A model that learns one rule: "say labels[1] when the feature is at least the threshold".
+       * Items are labelled examples; groups (e.g. daylight vs evening photos) get their own row,
+       * so mistakes per group are visible (used to show where bias comes from).
+       */
+      kind: "threshold";
+      feature: string;
+      labels: [string, string];
+      items: { v: number; y: 0 | 1; g?: number }[];
+      groups?: string[];
+      value: number;
+      min: number;
+      max: number;
+      /** Show a fixed rule (an already-trained model) instead of a slider. */
+      locked?: boolean;
+    }
+  | {
+      /**
+       * Next-word prediction: from the text so far, the model offers likely next words. Keys are the
+       * full text so far; a text with no entry is the end of the answer. Probabilities are illustrative.
+       */
+      kind: "nextword";
+      start: string;
+      next: Record<string, { w: string; p: number }[]>;
+    }
+  | {
       /** One variable on a slider flowing through an if / elif / else chain. */
       kind: "branch";
       name: string;
@@ -55,7 +81,9 @@ export type Goal =
   | { kind: "dots"; n?: number; d?: number; quotient?: number; remainder?: number }
   | { kind: "slice"; result: string }
   | { kind: "range"; list: number[] }
-  | { kind: "branch"; branch?: number; value?: number };
+  | { kind: "branch"; branch?: number; value?: number }
+  | { kind: "threshold"; maxMistakes: number; perGroup?: true }
+  | { kind: "nextword"; text?: string; end?: true };
 
 interface Base {
   id: string;
@@ -108,6 +136,8 @@ export interface BlankStep extends Base {
 export interface OrderStep extends Base {
   kind: "order";
   q: string;
+  /** Plain sentences, not code (shown in the normal font). */
+  plain?: true;
   /** Lines shown fixed at the top. */
   given?: string[];
   /** The remaining lines, in the correct order (shuffled when shown). Keep indentation. */
@@ -120,6 +150,8 @@ export interface OrderStep extends Base {
 export interface BugStep extends Base {
   kind: "bug";
   q: string;
+  /** Plain sentences, one per line, not code ("tap the made-up fact"). */
+  plain?: true;
   code: string;
   /** 1-based line number of the bug. */
   line: number;
@@ -129,6 +161,10 @@ export interface BugStep extends Base {
 export interface SortStep extends Base {
   kind: "sort";
   q: string;
+  /** Everyday phrases, not code values (shown in the normal font). */
+  plain?: true;
+  /** Nudge after a wrong drop, e.g. "Quotes? A decimal point?" */
+  miss?: string;
   buckets: string[];
   items: { t: string; b: number }[];
   explain: string;
@@ -180,7 +216,7 @@ export interface Part {
 export interface StepLesson {
   lesson: string;
   /** Where this follows Think Python (3rd ed.), for the book map and Read deeper. */
-  thinkPython: { ch: number; title: string }[];
+  thinkPython?: { ch: number; title: string }[];
   parts: Part[];
 }
 

@@ -5,6 +5,7 @@ import type { CheckDef, Lens, Part, StepDef, StepLesson, TraceFrame } from "@/co
 import { hashString } from "@/lib/rng";
 import { useHydrated, useProgress } from "@/lib/store";
 import { syncAttempt } from "@/lib/sync";
+import { track } from "@/lib/track";
 import { sound } from "@/lib/audio";
 import { burst, confetti, praiseWord } from "@/lib/fx";
 import { warmPython } from "@/lib/pyRunner";
@@ -174,12 +175,25 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
     scrollTop();
   };
 
+  const item = `lesson:${data.lesson}`;
+  const cardDone = (ok: boolean, t: number) =>
+    step && track({ k: "card", i: item, p: part.id, c: step.id, ok: ok ? 1 : 0, t, r: mode === "check" ? "check" : "learn" });
+
+  // count each part once per visit when someone actually starts it
+  const startedParts = useRef(new Set<string>());
+  useEffect(() => {
+    if (!hydrated || mode !== "learn" || stepIdx !== 0 || startedParts.current.has(part.id)) return;
+    startedParts.current.add(part.id);
+    track({ k: "part_start", i: item, p: part.id });
+  }, [hydrated, mode, stepIdx, part.id, item]);
+
   const report = useCallback(
     (r: Report) => {
       if (!step) return;
       const inCheck = mode === "check";
       if (r.correct) {
         const clean = r.firstTry ?? tries === 0;
+        cardDone(clean, r.firstTry === false ? 2 : tries + 1);
         sound.correct(clean ? 3 : 1);
         setSolved(true);
         const explain = "explain" in step && step.explain ? step.explain : "";
@@ -192,6 +206,7 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
         setTries(t);
         const explain = "explain" in step ? step.explain : "";
         if (inCheck || t >= 2) {
+          cardDone(false, t);
           setReveal(true);
           setSolved(true);
           setFeedback({ tone: "show", text: `${r.why ? r.why + " " : ""}${explain}` });
@@ -215,7 +230,7 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
         });
       }
     },
-    [step, mode, tries, stepIdx, addXp, data.lesson, part.id],
+    [step, mode, tries, stepIdx, addXp, data.lesson, part.id], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const next = () => {
@@ -242,6 +257,7 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
     const checks = { ...saved.checks, [part.id]: Math.max(saved.checks[part.id] ?? 0, score) };
     const done = passed && !saved.done.includes(part.id) ? [...saved.done, part.id] : saved.done;
     const nextPart = partIdx + 1 < data.parts.length ? partIdx + 1 : partIdx;
+    track({ k: "part_done", i: item, p: part.id, s: score / part.check.length, r: testOut ? "testout" : "check" });
     persist({ checks, done, at: passed ? { part: nextPart, step: 0 } : { part: partIdx, step: 0 } });
     if (passed) {
       addXp(score === 3 ? 25 : 15);
@@ -351,7 +367,7 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
         step && (
           <div className="sp-card" key={`${part.id}:${mode}:${step.id}:${nonce}`}>
             <div className="sp-card-meta">
-              {mode === "check" ? <span className="chip chip-pink">{testOut ? "Test out" : "Skills check"} · {stepIdx + 1} of {part.check.length}</span> : <span className="chip chip-blue">{KIND_LABEL[step.kind]}</span>}
+              {mode === "check" ? <span className="chip chip-pink">{testOut ? "Test out" : "Skills check"} · {stepIdx + 1} of {part.check.length}</span> : <span className="chip chip-blue">{"plain" in step && step.plain ? (step.kind === "bug" ? "Spot the mistake" : step.kind === "order" ? "Put in order" : KIND_LABEL[step.kind]) : KIND_LABEL[step.kind]}</span>}
               {"pro" in step && step.pro && <span className="chip chip-yellow">Pro</span>}
               {mode === "learn" && stepIdx === 0 && <span className="muted sp-goal">Goal: {part.goal}</span>}
             </div>
@@ -384,6 +400,7 @@ export function StepPlayer({ data, traces }: { data: StepLesson; traces: Record<
                   type="button"
                   className="btn btn-sm btn-flat"
                   onClick={() => {
+                    cardDone(false, tries + 1);
                     setReveal(true);
                     setSolved(true);
                     setFeedback({ tone: "show", text: "explain" in step ? step.explain : "" });
