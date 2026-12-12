@@ -281,3 +281,41 @@ attempts table, a shared rate-limit store (Upstash) for multi-instance deploymen
 - **SEO.** `/glossary` (97 terms, DefinedTermSet), `/practice` (LearningResource), a social card per
   lesson, module and lab, related-lesson links, and both new pages in the sitemap. Google Search Console
   verification file in `public/`; steps in the README.
+
+---
+
+## Update (12 Dec 2026): learn-by-teaching, teacher kits, crawlability fix
+
+- **Crawlability bug fixed.** learnaiteachai.com was live and answered crawlers with 200, but every
+  canonical tag, the sitemap and robots.txt pointed at learnfun.in (where those pages 404), because the
+  site URL fell back to learnfun.in. The default is now learnaiteachai.com; `.env.example` corrected.
+- **AI search.** robots.txt names search/answer crawlers explicitly; `BLOCK_AI_TRAINING=1` opts out of
+  training crawlers. `/llms.txt` lists every lab, module and lesson. Structured data already covered
+  EducationalOrganization, Course, LearningResource, BreadcrumbList and DefinedTermSet.
+- **Teach Bit (protégé effect).** Each lesson opens with a mission ("you'll teach this to Bit") so learners
+  study expecting to teach, and ends with a teach-back: explain in your own words (typed or by voice;
+  key ideas ticked as you write), then judge Bit's four statements. Two are planted misconceptions drawn
+  from the quiz's wrong answers, each with a fix to choose and the reason. Three rounds per lesson.
+  Stamp + 20 XP; result and explanation sync to the teacher view; shareable card (WhatsApp, copy, share).
+- **Teach-in-a-box.** A printable 45-minute plan for every lesson: hook, I do, we do, you do, pair
+  teach-back with a keyword checklist, exit ticket, misconceptions and an answer key.
+- **Fixes.** Buttons on dark panels were yellow-on-yellow (a link colour rule outranked button colours);
+  per-class prices now round to whole rupees (₹375, not ₹374.90).
+
+---
+
+## Update (12 Dec 2026, later): Module 7, deeper teach-back, open-source picks
+
+- **Module 7: LLMs and AI Engineering** (7 lessons, tested Python, quizzes, a playground each):
+  tokens and byte-pair encoding (predict the next merge), embeddings and semantic search (aim a query
+  vector), attention (steer what "it" attends to), sampling (temperature, top-k, top-p dice), RAG
+  (keyword vs meaning retrieval, k, made-up answers), tool calling and agents (be the agent loop, with
+  trap tools and a step limit), prompt injection (crack a vault bot through four levels of defence; the
+  last, least privilege, can't be cracked). It fills the roadmap's two LLM stages and the AI engineer track.
+- **Teach Bit, deeper:** choose the audience (Bit, a 10-year-old, a busy manager), pasting is blocked
+  so explanations come from memory, and Bit ends with a "But why?" question about a statement it got
+  right.
+- **Resources:** an open-source section with licences read from each repository (permissive /
+  share-alike / read-only), plus AI Snake Oil, Co-Intelligence, Teaching with AI, Build a Reasoning
+  Model and Speech and Language Processing. Several licence claims in the external report were wrong
+  (e.g. Understanding Deep Learning is CC BY-NC-ND); the site lists what the repositories actually say.

@@ -10,6 +10,8 @@ import { LessonWidget } from "@/widgets/LessonWidget";
 import { Reveal } from "@/components/Reveal";
 import { PyCode } from "@/components/PyCode";
 import { TypePractice } from "@/components/TypePractice";
+import { TeachRobo } from "@/components/TeachRobo";
+import { teachPlan } from "@/content/teachback";
 import { absoluteUrl, site } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -75,10 +77,16 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
       <span className="eyebrow">Module {m.n} · lesson {index + 1} of {m.lessons.length} · ~{l.minutes} min</span>
       <h1 style={{ fontSize: "clamp(2rem,5vw,3.4rem)" }}>{l.title}</h1>
       <p className="lead">{l.summary}</p>
+      <p className="teach-promise">
+        <span aria-hidden>🎓</span>
+        <span>
+          <strong>Your mission:</strong> at the end you&apos;ll teach this to Bit, a beginner robot who makes mistakes on purpose. Read it as if you&apos;ll be the teacher. <a href="#teach">Go to Teach Bit</a>
+        </span>
+      </p>
 
       <nav aria-label="Lesson journey" className="row" style={{ gap: 6, margin: "6px 0 14px" }}>
-        {[["#play", "1 · Play"], ["#ideas-h", "2 · Key ideas"], ...(l.code ? [["#code-h", "3 · Code"], ["#type", "4 · Type it"]] : []), ["#mistakes-h", `${l.code ? 5 : 3} · Mistakes`], ["#quiz", `${l.code ? 6 : 4} · Quiz`]].map(([href, label], i) => (
-          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint", "chip-pink", "chip-blue"][i]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
+        {[["#play", "1 · Play"], ["#ideas-h", "2 · Key ideas"], ...(l.code ? [["#code-h", "3 · Code"], ["#type", "4 · Type it"]] : []), ["#mistakes-h", `${l.code ? 5 : 3} · Mistakes`], ["#quiz", `${l.code ? 6 : 4} · Quiz`], ["#teach", `${l.code ? 7 : 5} · Teach Bit`]].map(([href, label], i) => (
+          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint", "chip-pink", "chip-blue", "chip-yellow"][i]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
             {label}
           </a>
         ))}
@@ -156,6 +164,10 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
         <LessonQuiz slug={l.slug} path={path} questions={lessonQuestions(l)} next={next ? { title: next.lesson.title, href: lessonPath(next.module.slug, next.lesson.slug) } : undefined} />
       </section>
 
+      <div id="teach" style={{ margin: "34px 0" }}>
+        <TeachRobo slug={l.slug} title={l.title} plans={[0, 1, 2].map((r) => teachPlan(l, r))} url={absoluteUrl(path)} />
+      </div>
+
       <section aria-labelledby="read-h">
         <h2 id="read-h" style={{ fontSize: "1.4rem" }}>Read deeper</h2>
         <ul>
@@ -179,6 +191,7 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
           ))}
         </div>
         <p style={{ marginTop: 14 }}>
+          <Link href={`${path}/teach`}>Teacher? Printable 45-minute plan for this lesson</Link> ·{" "}
           {l.code && <><Link href={`/practice?snippet=${l.slug}`}>Practise typing this lesson&apos;s code</Link> · </>}
           <Link href="/glossary">AI and Python glossary</Link>
         </p>

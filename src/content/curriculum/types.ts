@@ -7,7 +7,10 @@ export type BookId =
   | "brownlee-data-prep"
   | "zheng-feature-eng"
   | "muller-intro-ml"
-  | "klein-python-ml";
+  | "klein-python-ml"
+  | "raschka-llm"
+  | "alammar-hollm"
+  | "huyen-aie";
 
 export interface Book {
   id: BookId;

@@ -48,7 +48,7 @@ export const PLANS: Plan[] = [
     price: zero,
     features: [
       "All 7 interactive AI labs, with music and voice",
-      "51 book-aligned lessons with quizzes",
+      "58 lessons from Python to LLMs, with quizzes",
       "Unlimited practice with new numbers every round",
       "Question of the Day, streaks and spaced review",
       "AI engineer roadmap and free resource library",
@@ -144,6 +144,12 @@ export function formatPrice(amount: number, c: Currency): string {
     maximumFractionDigits: amount % 1 ? 2 : 0,
     currencyDisplay: c === "AED" ? "code" : "narrowSymbol",
   }).format(amount);
+}
+
+/** Price of one class: whole units for rupees and other large amounts (₹375, not ₹374.90), cents otherwise ($12.38). */
+export function perClassPrice(monthly: number, classes: number, c: Currency): string {
+  const v = monthly / classes;
+  return formatPrice(c === "INR" || v >= 100 ? Math.round(v) : Math.round(v * 100) / 100, c);
 }
 
 /** Best-guess currency from the browser's time zone (falls back to USD). */

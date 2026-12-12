@@ -97,3 +97,51 @@ describe("tracks", () => {
     for (const { lesson } of ALL_LESSONS) expect(eng.items, lesson.slug).toContain(`lesson:${lesson.slug}`);
   });
 });
+
+describe("Teach Bit plans", () => {
+  it("every lesson gets 4 statements with 2 planted mistakes that have a real fix", async () => {
+    const { teachPlan } = await import("@/content/teachback");
+    for (const { lesson } of ALL_LESSONS) {
+      for (const round of [0, 1, 2]) {
+        const plan = teachPlan(lesson, round);
+        const where = `${lesson.slug} round ${round}`;
+        expect(plan.lines.length, where).toBe(4);
+        const wrong = plan.lines.filter((l) => !l.correct);
+        expect(wrong.length, where).toBe(2);
+        for (const l of wrong) {
+          expect(l.fixes?.length, where).toBe(2);
+          expect(l.fixes![0], where).not.toBe(l.says);
+          expect(l.fixes![1], where).not.toBe(l.fixes![0]);
+          expect(l.why.length, where).toBeGreaterThan(5);
+        }
+        expect(plan.keywords.length, where).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("rounds give different statements", async () => {
+    const { teachPlan } = await import("@/content/teachback");
+    let differ = 0;
+    for (const { lesson } of ALL_LESSONS) {
+      const a = teachPlan(lesson, 0).lines.map((l) => l.says).join("|");
+      const b = teachPlan(lesson, 1).lines.map((l) => l.says).join("|");
+      if (a !== b) differ++;
+    }
+    expect(differ).toBeGreaterThan(ALL_LESSONS.length * 0.8);
+  });
+});
+
+describe("Teach Bit why-question", () => {
+  it("most lessons get a valid “But why?” question with three distinct reasons", async () => {
+    const { teachPlan } = await import("@/content/teachback");
+    let withWhy = 0;
+    for (const { lesson } of ALL_LESSONS) {
+      const w = teachPlan(lesson, 0).why;
+      if (!w) continue;
+      withWhy++;
+      expect(new Set(w.options).size, lesson.slug).toBe(3);
+      expect(w.says.length, lesson.slug).toBeGreaterThan(0);
+    }
+    expect(withWhy).toBeGreaterThan(ALL_LESSONS.length * 0.9);
+  });
+});

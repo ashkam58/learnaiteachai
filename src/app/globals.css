@@ -266,8 +266,19 @@ kbd {
   background: var(--ink);
   color: var(--paper);
 }
-.panel-ink a {
+/* Plain links on dark panels are yellow; buttons keep their own colours (the old rule turned button text yellow-on-yellow). */
+.panel-ink a:not(.btn) {
   color: var(--yellow);
+}
+.panel-ink .btn {
+  border-color: var(--paper);
+  box-shadow: 0 5px 0 rgba(255, 253, 248, 0.55);
+}
+.panel-ink .btn:hover {
+  box-shadow: 0 7px 0 rgba(255, 253, 248, 0.55);
+}
+.panel-ink .btn:active {
+  box-shadow: 0 1px 0 rgba(255, 253, 248, 0.55);
 }
 
 .halftone {
@@ -2166,4 +2177,277 @@ kbd {
 .glossary-list > div:target {
   outline: 4px solid var(--yellow);
   box-shadow: 6px 6px 0 var(--line);
+}
+
+/* ---------- Teach Bit (learn by teaching) ---------- */
+
+.teach-promise {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 4px 0 12px;
+  padding: 10px 14px;
+  border: 3px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--mint-soft);
+  font-size: 1rem;
+}
+.teach-promise > span:first-child {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.teach {
+  border-width: 4px;
+  box-shadow: 8px 8px 0 var(--mint);
+}
+.teach-input {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font: inherit;
+  font-size: 1.05rem;
+  resize: vertical;
+}
+.teach-input:focus-visible {
+  outline: 4px solid var(--yellow);
+}
+.teach-dots {
+  display: flex;
+  gap: 8px;
+}
+.teach-dots span {
+  width: 34px;
+  height: 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+.teach-dots span.on {
+  background: var(--yellow);
+}
+.teach-dots span.ok {
+  background: var(--mint);
+}
+.teach-dots span.bad {
+  background: var(--pink);
+}
+.teach-stamp {
+  display: inline-block;
+  font-family: var(--font-display, inherit);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  padding: 4px 16px;
+  border: 4px solid var(--line);
+  border-radius: 12px;
+  background: var(--yellow);
+  transform: rotate(-3deg);
+  box-shadow: 4px 4px 0 var(--line);
+  animation: stamp-in 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes stamp-in {
+  from {
+    transform: rotate(-12deg) scale(2.2);
+    opacity: 0;
+  }
+}
+.teach-card {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  box-shadow: 5px 5px 0 var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .teach-stamp {
+    animation: none;
+  }
+}
+
+/* ---------- Teach-in-a-box lesson plans ---------- */
+
+.kit-box {
+  margin: 18px 0;
+}
+.kit-flow {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.kit-flow > li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 18px;
+}
+.kit-flow > li > div {
+  min-width: 0; /* let wide code blocks scroll instead of stretching the card */
+}
+.kit-time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.kit-time strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+.kit-time span {
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--yellow);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.kit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 4px;
+}
+@media (max-width: 620px) {
+  .kit-flow > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .teach-kit .panel {
+    box-shadow: none;
+    border-width: 2px;
+    break-inside: avoid;
+  }
+  .teach-kit .kit-answers {
+    break-before: page;
+  }
+  .teach-kit a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* ---------- Module 7 playgrounds ---------- */
+
+.tok-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  animation: pop-in 0.25s ease both;
+}
+.rank-list,
+.chunk-list,
+.agent-trace {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.rank-list li,
+.chunk-list li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 2px solid rgba(22, 19, 26, 0.18);
+  border-radius: 10px;
+  background: var(--card);
+  transition: background 0.2s, border-color 0.2s;
+}
+.rank-list li.top,
+.chunk-list li.picked {
+  border-color: var(--line);
+  background: var(--yellow-soft);
+  font-weight: 700;
+}
+.rank-list .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  flex: none;
+}
+.sample-strip {
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sample-strip span {
+  padding: 2px 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--mint-soft);
+  animation: pop-in 0.2s ease both;
+}
+.agent-trace {
+  margin-top: 12px;
+}
+.agent-trace li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+  animation: pop-in 0.2s ease both;
+}
+.agent-trace li.ok {
+  background: var(--mint-soft);
+}
+.agent-trace li.bad {
+  background: var(--pink-soft, #ffe1eb);
+}
+.vault-chat {
+  display: grid;
+  gap: 10px;
+  min-height: 90px;
+  padding: 12px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+.vault-chat p {
+  margin: 0;
+}
+.vault-chat .me {
+  justify-self: end;
+  max-width: 85%;
+  padding: 6px 12px;
+  border-radius: 14px 14px 2px 14px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+.vault-chat .bot {
+  max-width: 85%;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px 14px 14px 2px;
+  background: var(--card);
+  font-weight: 700;
+}
+.vault-chat .bot.win {
+  background: var(--yellow);
+  animation: tpshake 0.4s ease;
+}
+.vault-chat .why {
+  font-size: 0.82rem;
+  color: #5d566b;
+  font-family: var(--font-mono);
 }

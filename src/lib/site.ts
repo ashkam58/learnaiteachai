@@ -1,8 +1,10 @@
 /**
  * One place for every fact about the site: names, URLs, contact numbers.
- * Change SITE_URL through the NEXT_PUBLIC_SITE_URL environment variable when deploying.
+ * SITE_URL is where THIS app is served. Canonical URLs, the sitemap, robots.txt and social cards are
+ * built from it, so it must be the live domain: pointing it at another site tells Google to index that
+ * site instead. Override with NEXT_PUBLIC_SITE_URL (for a staging domain, say).
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnfun.in").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://learnaiteachai.com").replace(/\/$/, "");
 
 export const site = {
   name: "LearnFun AI Lab",

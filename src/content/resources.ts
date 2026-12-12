@@ -84,6 +84,53 @@ export const RESOURCES: Resource[] = [
   { title: "AI Engineering", by: "Chip Huyen (O'Reilly)", url: "https://huyenchip.com/books/", type: "book", audience: ["adults"], level: "intermediate", free: false, note: "Building real applications on foundation models: evals, RAG, agents, cost." },
   { title: "Designing Machine Learning Systems", by: "Chip Huyen (O'Reilly)", url: "https://github.com/chiphuyen/dmls-book", type: "book", audience: ["adults"], level: "advanced", free: false, note: "Data, deployment and monitoring for production ML." },
   { title: "LLM Engineer's Handbook", by: "Paul Iusztin & Maxime Labonne (Packt)", url: "https://github.com/PacktPublishing/LLM-Engineers-Handbook", type: "book", audience: ["adults"], level: "advanced", free: false, note: "End-to-end LLM system with code: data, fine-tuning, RAG, deployment." },
+  { title: "Build a Reasoning Model (From Scratch)", by: "Sebastian Raschka (Manning)", url: "https://www.manning.com/books/build-a-reasoning-model-from-scratch", type: "book", audience: ["adults"], level: "advanced", free: false, note: "Inference-time scaling, verifiers and reinforcement learning for reasoning models, in PyTorch. Code on GitHub (Apache-2.0)." },
+  { title: "Speech and Language Processing (3rd ed. draft)", by: "Dan Jurafsky & James H. Martin (Stanford)", url: "https://web.stanford.edu/~jurafsky/slp3/", type: "book", audience: ["adults"], level: "advanced", free: true, note: "The standard NLP textbook, free online: from words and n-grams to transformers and LLMs." },
+
+  // ---------- think critically, teach well ----------
+  { title: "AI Snake Oil", by: "Arvind Narayanan & Sayash Kapoor (Princeton University Press)", url: "https://www.aisnakeoil.com/", type: "book", audience: ["teens", "adults"], level: "beginner", free: false, note: "How to tell which AI claims are real and which are hype. Great for critical AI literacy." },
+  { title: "Co-Intelligence", by: "Ethan Mollick (Portfolio)", url: "https://www.penguinrandomhouse.com/books/741805/co-intelligence-by-ethan-mollick/", type: "book", audience: ["adults"], level: "beginner", free: false, note: "Practical habits for working and learning alongside AI without switching your brain off." },
+  { title: "Teaching with AI (2nd ed.)", by: "José Antonio Bowen & C. Edward Watson (Johns Hopkins University Press)", url: "https://www.josebowen.com/", type: "book", audience: ["adults"], level: "beginner", free: false, note: "For teachers: redesigning assignments and assessment, and using AI with students. Pairs well with our printable lesson plans." },
+];
+
+/**
+ * Open-source projects we recommend learning from. Licences were read from each repository's own
+ * LICENSE/README on 12 Dec 2026. "reuse" = permissive (keep the copyright and licence notices);
+ * "share-alike" = reuse only under the same licence; "read-only" = read and learn, don't copy into a product.
+ */
+export interface OpenSourceRepo {
+  name: string;
+  url: string;
+  license: string;
+  use: "reuse" | "share-alike" | "read-only";
+  what: string;
+}
+
+export const OPEN_SOURCE: OpenSourceRepo[] = [
+  { name: "poloclub/transformer-explainer", url: "https://github.com/poloclub/transformer-explainer", license: "MIT", use: "reuse", what: "Interactive look inside GPT-2 predicting the next token, in the browser." },
+  { name: "poloclub/cnn-explainer", url: "https://github.com/poloclub/cnn-explainer", license: "MIT", use: "reuse", what: "Visual, clickable explanation of convolutional neural networks." },
+  { name: "tensorflow/playground", url: "https://github.com/tensorflow/playground", license: "Apache-2.0", use: "reuse", what: "The classic neural-network playground: layers, neurons, decision boundaries." },
+  { name: "bbycroft/llm-viz", url: "https://github.com/bbycroft/llm-viz", license: "MIT, except the author's homepage files and third-party assets such as fonts", use: "reuse", what: "3D walk-through of a GPT-style model doing inference." },
+  { name: "karpathy/micrograd", url: "https://github.com/karpathy/micrograd", license: "MIT", use: "reuse", what: "A tiny autograd engine: backpropagation in about 100 lines of Python." },
+  { name: "karpathy/nanochat", url: "https://github.com/karpathy/nanochat", license: "MIT", use: "reuse", what: "A small, complete ChatGPT-style pipeline: tokenizer, pretraining, fine-tuning, chat UI." },
+  { name: "rasbt/LLMs-from-scratch", url: "https://github.com/rasbt/LLMs-from-scratch", license: "Apache-2.0", use: "reuse", what: "Code for Build a Large Language Model (From Scratch): a GPT in PyTorch, step by step." },
+  { name: "rasbt/reasoning-from-scratch", url: "https://github.com/rasbt/reasoning-from-scratch", license: "Apache-2.0", use: "reuse", what: "Code for Build a Reasoning Model (From Scratch)." },
+  { name: "HandsOnLLM/Hands-On-Large-Language-Models", url: "https://github.com/HandsOnLLM/Hands-On-Large-Language-Models", license: "Apache-2.0 (code; the book's text and figures stay copyrighted)", use: "reuse", what: "Notebooks for Hands-On Large Language Models: embeddings, RAG, fine-tuning." },
+  { name: "microsoft/generative-ai-for-beginners", url: "https://github.com/microsoft/generative-ai-for-beginners", license: "MIT", use: "reuse", what: "21 lessons on building with generative AI." },
+  { name: "microsoft/ai-agents-for-beginners", url: "https://github.com/microsoft/ai-agents-for-beginners", license: "MIT", use: "reuse", what: "18 lessons on building AI agents and tool use." },
+  { name: "microsoft/mcp-for-beginners", url: "https://github.com/microsoft/mcp-for-beginners", license: "MIT", use: "reuse", what: "Model Context Protocol (MCP) from basics to secure servers, in several languages." },
+  { name: "microsoft/ML-For-Beginners", url: "https://github.com/microsoft/ML-For-Beginners", license: "MIT", use: "reuse", what: "12 weeks of classic machine learning with quizzes." },
+  { name: "huggingface/agents-course", url: "https://github.com/huggingface/agents-course", license: "Apache-2.0", use: "reuse", what: "Hugging Face's course on building and evaluating agents." },
+  { name: "mlabonne/llm-course", url: "https://github.com/mlabonne/llm-course", license: "Apache-2.0", use: "reuse", what: "A roadmap and notebooks for LLM fundamentals, fine-tuning and deployment." },
+  { name: "dair-ai/Prompt-Engineering-Guide", url: "https://github.com/dair-ai/Prompt-Engineering-Guide", license: "MIT", use: "reuse", what: "Prompting and context-engineering techniques with examples." },
+  { name: "promptfoo/promptfoo", url: "https://github.com/promptfoo/promptfoo", license: "MIT", use: "reuse", what: "Test prompts, RAG apps and agents, including automated red-teaming." },
+  { name: "pyodide/pyodide", url: "https://github.com/pyodide/pyodide", license: "MPL-2.0 (changes to Pyodide's own files must stay MPL)", use: "reuse", what: "Python running in the browser via WebAssembly." },
+  { name: "jupyterlite/jupyterlite", url: "https://github.com/jupyterlite/jupyterlite", license: "BSD-3-Clause", use: "reuse", what: "Jupyter notebooks that run entirely in the browser, no server." },
+  { name: "uccser/cs-unplugged", url: "https://github.com/uccser/cs-unplugged", license: "Software MIT; lesson content CC BY-SA 4.0", use: "share-alike", what: "Computer science activities without computers: great for classrooms." },
+  { name: "d2l-ai/d2l-en", url: "https://github.com/d2l-ai/d2l-en", license: "Text CC BY-SA 4.0", use: "share-alike", what: "Dive into Deep Learning: an executable textbook used by hundreds of universities." },
+  { name: "udlbook/udlbook", url: "https://github.com/udlbook/udlbook", license: "CC BY-NC-ND 4.0", use: "read-only", what: "Understanding Deep Learning. Free to read; no commercial use or adaptations." },
+  { name: "fastai/fastbook", url: "https://github.com/fastai/fastbook", license: "Code GPL-3.0; prose not openly licensed", use: "read-only", what: "The fastai book as notebooks. Great to learn from; don't rehost it." },
+  { name: "NirDiamant/GenAI_Agents", url: "https://github.com/NirDiamant/GenAI_Agents", license: "Custom non-commercial licence", use: "read-only", what: "Many agent tutorials. Read and learn only: commercial use is not allowed." },
 ];
 
 export const TYPE_LABEL: Record<ResType, string> = { course: "Course", book: "Book", tool: "Play / tool", video: "Video series" };

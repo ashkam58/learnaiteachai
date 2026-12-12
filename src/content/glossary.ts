@@ -69,6 +69,20 @@ const CURRICULUM_TERMS: [term: string, def: string, lesson: string][] = [
   ["Precision", "Of the items predicted positive, the fraction that really are positive.", "evaluation-metrics"],
   ["Recall", "Of the truly positive items, the fraction the model found.", "evaluation-metrics"],
   ["Pipeline", "Chaining preprocessing steps and a model so they are fitted together and never leak test data.", "pipelines"],
+  ["Token", "The unit a language model reads and writes: a word, part of a word or a character, each with an ID number.", "tokens-and-bpe"],
+  ["Byte-pair encoding (BPE)", "Building a tokenizer by repeatedly merging the most frequent pair of neighbouring tokens.", "tokens-and-bpe"],
+  ["Context window", "The maximum number of tokens a model can take in at once, prompt and answer together.", "tokens-and-bpe"],
+  ["Embedding", "A list of numbers representing the meaning of a word or text, so similar meanings sit close together.", "embeddings-and-semantic-search"],
+  ["Cosine similarity", "How closely two vectors point the same way: 1 = same direction, 0 = unrelated. Length doesn't matter.", "embeddings-and-semantic-search"],
+  ["Semantic search", "Finding documents by meaning, comparing embeddings instead of matching keywords.", "embeddings-and-semantic-search"],
+  ["Attention", "How a transformer lets each token weigh every other token (queries, keys, values and softmax) to gather context.", "attention"],
+  ["Temperature", "A sampling setting: low values make a model's word choices predictable, high values make them more varied.", "sampling-temperature"],
+  ["Top-p sampling", "Choosing the next token only from the smallest set of tokens whose probabilities add up to p.", "sampling-temperature"],
+  ["Retrieval-augmented generation (RAG)", "Retrieving relevant passages and putting them in the prompt so the model answers from sources, with citations.", "retrieval-augmented-generation"],
+  ["Tool calling", "A model returning a structured request (tool name and arguments) that your program runs, sending back the result.", "tool-calling-agents"],
+  ["AI agent", "A loop where a model chooses tools, reads the results and repeats until the task is done, within limits you set.", "tool-calling-agents"],
+  ["Prompt injection", "Instructions hidden in text a model reads (a message, web page or document) that try to override its real instructions.", "prompt-injection-guardrails"],
+  ["Least privilege", "Giving a system only the data and tools it truly needs, so there is less to leak or misuse.", "prompt-injection-guardrails"],
 ];
 
 export function allTerms(): GlossaryTerm[] {

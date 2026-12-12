@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CURRENCIES, PLANS, formatPrice, guessCurrency, type Currency } from "@/content/pricing";
+import { CURRENCIES, PLANS, formatPrice, guessCurrency, perClassPrice, type Currency } from "@/content/pricing";
 import { paymentLinks, whatsappLink } from "@/lib/site";
 import { IconWhatsApp } from "./Icons";
 
@@ -72,7 +72,7 @@ export function PricingTable() {
               </p>
               {p.classesPerMonth && (
                 <p className="chip chip-mint" style={{ alignSelf: "flex-start" }}>
-                  ≈ {formatPrice(Math.round((amount / p.classesPerMonth) * 10) / 10, cur)} per class
+                  ≈ {perClassPrice(amount, p.classesPerMonth, cur)} per class
                 </p>
               )}
               <ul>
@@ -105,5 +105,5 @@ export function PricingTable() {
 export function PerClassFrom() {
   const [cur] = useCurrency();
   const group = PLANS.find((p) => p.id === "group")!;
-  return <>{formatPrice(Math.round((group.price[cur] / (group.classesPerMonth ?? 8)) * 10) / 10, cur)}</>;
+  return <>{perClassPrice(group.price[cur], group.classesPerMonth ?? 8, cur)}</>;
 }
