@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Question, RoundKind } from "@/practice/types";
 import { ROUND_INFO } from "@/practice";
 import { QuestionCard, type QuestionResult } from "./QuestionCard";
@@ -26,6 +26,7 @@ export function PracticeRound({
   const [streak, setStreak] = useState(0);
   const addXp = useProgress((s) => s.addXp);
   const info = ROUND_INFO[kind];
+  const root = useRef<HTMLDivElement>(null);
 
   if (!questions.length) {
     return (
@@ -79,11 +80,13 @@ export function PracticeRound({
       }
     }
     setI(i + 1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // bring the round back into view (not the top of the page: rounds sit inside lessons too)
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: "smooth" });
   };
 
   return (
-    <div>
+    <div ref={root}>
       <div className="row q-card" style={{ justifyContent: "space-between", marginBottom: 14 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: "clamp(1.4rem,2.6vw,1.9rem)" }}>{info.title}</h2>

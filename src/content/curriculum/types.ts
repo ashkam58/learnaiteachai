@@ -1,6 +1,7 @@
 import type { LabSlug } from "@/labs/registry";
 
 export type BookId =
+  | "downey-thinkpython"
   | "miller-pythonds"
   | "goodrich-dsa"
   | "klein-data-analysis"
@@ -27,6 +28,8 @@ export interface BookRef {
   book: BookId;
   /** Chapter or section the lesson lines up with, for deeper reading. */
   where: string;
+  /** Direct link to that chapter, when the book is free online. */
+  url?: string;
 }
 
 /** One quiz item. For choice questions the FIRST option is the correct one (shuffled when shown). */

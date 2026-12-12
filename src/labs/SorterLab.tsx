@@ -97,7 +97,7 @@ export default function SorterLab({ onComplete }: LabProps) {
       sound.oops();
       setNudge(f.kind === "lemon" ? "Look again: that one is yellow and pointy. Lemons basket!" : "Look again: that one is orange and round. Oranges basket!");
     }
-  });
+  }, { onMiss: () => setNudge("Almost! Let go when the basket glows yellow. Or tap the fruit, then tap a basket.") });
   const allPlaced = Object.keys(placed).length === TRAIN.length;
 
   // step 2: fence
@@ -164,18 +164,18 @@ export default function SorterLab({ onComplete }: LabProps) {
           <p style={{ fontWeight: 700, marginTop: 0 }}>Drag (or tap, then tap a basket):</p>
           <div className="row" style={{ minHeight: 70, marginBottom: 14 }}>
             {order.filter((f) => !placed[f.id]).map((f) => (
-              <div key={f.id} className={`token${dd.selected === f.id ? " selected" : ""}`} style={{ opacity: dd.dragging === f.id ? 0.3 : 1, padding: 4 }} aria-label={`${f.kind}, ${f.size} centimetres`} {...dd.bind(f.id, <FruitIcon kind={f.kind} size={iconSize(f.size) + 8} />)}>
+              <div key={f.id} className={`token${dd.selected === f.id ? " selected" : ""}`} style={{ opacity: dd.dragging === f.id ? 0.3 : 1, padding: 4 }} aria-label={`${f.kind}, ${f.size} centimetres`} {...dd.bind(f.id, <FruitIcon kind={f.kind} size={iconSize(f.size) + 12} />)}>
                 <FruitIcon kind={f.kind} size={iconSize(f.size)} />
               </div>
             ))}
             {allPlaced && <p className="display" style={{ fontSize: "2rem", margin: 0 }}>ALL LABELLED!</p>}
           </div>
-          <div className="grid grid-2">
+          <div className="drop-pair">
             {(["lemon", "orange"] as Kind[]).map((k) => (
               <div key={k} {...dd.zone(k)} aria-label={`${k === "lemon" ? "Lemons" : "Oranges"} basket`} role="button">
-                <strong style={{ width: "100%", fontSize: "1.2rem" }}>{k === "lemon" ? "🍋 Lemons" : "🍊 Oranges"}</strong>
+                <strong style={{ width: "100%", fontSize: "1.1rem" }}>{k === "lemon" ? "🍋 Lemons" : "🍊 Oranges"}</strong>
                 {TRAIN.filter((f) => placed[f.id] === k).map((f) => (
-                  <FruitIcon key={f.id} kind={k} size={iconSize(f.size)} />
+                  <FruitIcon key={f.id} kind={k} size={Math.min(40, iconSize(f.size))} />
                 ))}
               </div>
             ))}

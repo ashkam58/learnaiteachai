@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/curriculum", priority: 0.9, freq: "weekly" },
     { path: "/live-classes", priority: 0.9, freq: "monthly" },
     { path: "/roadmap", priority: 0.9, freq: "monthly" },
+    { path: "/roadmap/books", priority: 0.7, freq: "monthly" },
     { path: "/resources", priority: 0.8, freq: "monthly" },
     { path: "/projects", priority: 0.7, freq: "monthly" },
     { path: "/practice", priority: 0.8, freq: "weekly" },

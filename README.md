@@ -15,10 +15,13 @@ The product plan, competitor research and architecture are in [docs/PLAN.md](doc
 | Play-first labs | `/learn` daily hub, `/learn/[lab]` 7 interactive labs with practice rounds |
 | Curriculum | `/curriculum`, `/curriculum/[module]`, `/curriculum/[module]/[lesson]`: 7 modules, 58 lessons, 252 quiz questions, a playground per lesson |
 | Type and practise | `/practice` Python typing trainer (colour-coded code, visible indentation, WPM/accuracy, then run it); also under every lesson |
+| Learn by doing (pilot) | Python Foundations 1.1 and 1.2 are rebuilt as Brilliant-style **step lessons**: 3–4 short parts, each a run of cards where the learner acts on almost every card (predict the output, choose, fill the gap, build the program from lines, find the bug, drag values into boxes, move a visual to a goal, step through real Python, write real Python), then a 3-question skills check. Three paths (Explorer, Builder, Engineer) and **Test out** for people who already code. A **Drill** section generates fresh questions every round; misses return in the daily review. Plan for the rest: `docs/CONTENT-PLAN.md` |
+| Code it yourself | A real coding exercise in every lesson (58): learners write Python in a colour-coded editor and it runs **in their browser** (Pyodide, with numpy, pandas, scikit-learn and matplotlib). **Check** runs hidden tests with plain-language feedback; **Step through** replays the code line by line with every variable; hints, then a model answer after a real try. Endless loops are stopped after 12 s. Signed-in students' attempts reach `/teach` |
+| Ask a teacher | `/ask` form (question, project link, feedback, class enquiry; linked from the end of every lesson). Messages land in the password-protected `/teach/inbox` for admins and teachers |
 | Learn by teaching | Every lesson ends with **Teach Bit**: explain it in your own words (typed or spoken), then catch and fix the mistakes a beginner robot makes; earns a "Ready to teach" stamp and a shareable teach-back card. Teachers see the explanation in `/teach` |
 | Teach-in-a-box | `/curriculum/[module]/[lesson]/teach`: printable 45-minute plan per lesson (objectives, timings, misconceptions, pair teach-back, exit ticket, answer key); noindex, canonical to the lesson |
 | Glossary | `/glossary`: 107 AI and Python terms, each linked to its lesson (DefinedTermSet structured data) |
-| Study guides | `/roadmap` (9 stages + 12-month plan linked to the modules), `/resources`, `/projects` |
+| Study guides | `/roadmap` (9 stages + 12-month plan linked to the modules), `/roadmap/books` (every chapter of the 8 core books, Think Python first, mapped to a lesson, with gaps and the build plan), `/resources`, `/projects` |
 | Accounts | `/login`, `/setup` (first admin, one time), `/my` student portal, `/teach` teacher portal |
 | Local parent view | `/dashboard` (progress on this device + answer key for every question template) |
 
@@ -28,17 +31,31 @@ to read next (links go to official pages or the authors' free online editions):
 
 | Module | Lessons | Reference books |
 |---|---|---|
-| 1 Python Foundations | 6 | Miller & Ranum; Goodrich, Tamassia & Goldwasser |
+| 1 Python Foundations | 6 | Downey, *Think Python* (3rd ed., the spine); Miller & Ranum; Goodrich, Tamassia & Goldwasser |
 | 2 Algorithms and Data Structures | 10 | Goodrich et al.; Miller & Ranum |
 | 3 Data Analysis (NumPy, pandas, Matplotlib) | 8 | Bernd Klein, *Python Data Analysis* |
 | 4 Data Preparation | 8 | Jason Brownlee, *Data Preparation for ML*; Müller & Guido |
 | 5 Feature Engineering | 6 | Zheng & Casari; Müller & Guido |
-| 6 Machine Learning with scikit-learn | 13 |
-| 7 LLMs and AI Engineering (tokens, embeddings, attention, sampling, RAG, agents, prompt injection) | 7 | Raschka, *Build a Large Language Model (From Scratch)*; Alammar & Grootendorst, *Hands-On LLMs*; Huyen, *AI Engineering* | Müller & Guido; Bernd Klein, *Machine Learning with Python* |
+| 6 Machine Learning with scikit-learn | 13 | Müller & Guido; Bernd Klein, *Machine Learning with Python* |
+| 7 LLMs and AI Engineering (tokens, embeddings, attention, sampling, RAG, agents, prompt injection) | 7 | Raschka, *Build a Large Language Model (From Scratch)*; Alammar & Grootendorst, *Hands-On LLMs*; Huyen, *AI Engineering* |
 
 No text, code or exercises were copied from the books, and the PDFs are not part of the site.
 Every lesson has an interactive playground with a challenge, key ideas, a colour-coded and tested
-Python example, a type-it-yourself trainer, common mistakes, a try-it task, a quiz and related lessons.
+Python example, a type-it-yourself trainer, a coding exercise with automatic checks, common mistakes,
+a try-it task, a quiz, Teach Bit and related lessons.
+
+**Coding exercises** live in `src/content/exercises/` (one file per module). `tests/exercises.test.ts` runs
+every exercise through `public/py/harness.py`, the same file the browser uses: each model answer must pass
+every check, each starter must fail at least one, and every answer must step through. Python in the
+browser loads from the jsDelivr CDN (Pyodide 314.0.8, about 12 MB the first time, cached after); see
+`public/py/worker.js`.
+
+**Step lessons** live in `src/content/steps/` (one file per lesson; card types in `types.ts`), the player in
+`src/learn/steps/`, and their drill generators in `src/practice/gens/python.ts`. `tests/steps.test.ts` runs every
+program a card shows through the same harness: predicted outputs, "what does this print" choices, filled-in gaps,
+Parsons orders, run-card answers and 40 seeds of every drill generator, checks every explore goal can be reached
+with the controls, and compares the line-by-line recordings in `src/content/steps/traces.json` with a fresh run.
+After changing a step-through program, re-record with `UPDATE_TRACES=1 npx vitest run tests/steps.test.ts`.
 
 ### Google Search Console
 1. Deploy. The site URL defaults to `https://learnaiteachai.com`; canonical URLs, the sitemap, robots.txt and
@@ -63,6 +80,10 @@ Python example, a type-it-yourself trainer, common mistakes, a try-it task, a qu
 4. Students sign in at `/login`. Their lab and quiz answers are saved to the server, and the teacher sees
    progress per lesson, every answer (including wrong tries), hints, time, strong ideas and ideas to revise.
 5. Admins add more teachers in `/teach/team`.
+6. `/teach/inbox` shows everything sent through `/ask` (newest first, filter by kind, mark done; admins can
+   delete spam). Sign in with your admin or teacher password to read it. **In production the database must be
+   persistent** (`DATABASE_URL` pointing at Turso/libSQL): a SQLite file on a host that rebuilds on every
+   deploy can lose messages.
 
 Anyone can still use the labs and lessons without an account; their progress stays on their device.
 

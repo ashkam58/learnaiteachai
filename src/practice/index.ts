@@ -8,6 +8,7 @@ import { visionGens } from "./gens/vision";
 import { tokenGens } from "./gens/tokens";
 import { nextWordGens } from "./gens/nextword";
 import { embedGens } from "./gens/embed";
+import { pythonGens } from "./gens/python";
 
 export const GENERATORS: Generator[] = [
   ...teachGens,
@@ -17,11 +18,12 @@ export const GENERATORS: Generator[] = [
   ...tokenGens,
   ...nextWordGens,
   ...embedGens,
+  ...pythonGens,
 ];
 
 const BY_ID = new Map(GENERATORS.map((g) => [g.id, g]));
 export const generatorById = (id: string) => BY_ID.get(id);
-export const generatorsFor = (lab: LabSlug) => GENERATORS.filter((g) => g.lab === lab);
+export const generatorsFor = (lab: LabSlug | `lesson:${string}`) => GENERATORS.filter((g) => g.lab === lab);
 
 export const CONCEPTS: Record<string, string> = {
   "threshold-rule": "Threshold rules",
@@ -59,6 +61,18 @@ export const CONCEPTS: Record<string, string> = {
   analogy: "Vector analogies",
   "dot-product": "Dot product",
   "embedding-idea": "What embeddings are",
+  "py-assign": "Assignment",
+  "py-divmod": "// and %",
+  "py-precedence": "Operator order",
+  "py-index": "String indexing",
+  "py-slice": "Slicing",
+  "py-types": "Types",
+  "py-strings": "String operations",
+  "py-range": "range()",
+  "py-accumulate": "Running totals",
+  "py-if": "if / elif / else",
+  "py-while": "while loops",
+  "py-break": "break",
 };
 
 export function makeQuestion(gen: Generator, seed: number): Question {
@@ -91,6 +105,21 @@ export function buildRound(lab: LabSlug, kind: "warmup" | "core" | "boss", lens:
   });
 }
 
+/** A drill round for a lesson: easy to hard, mixed generators, fresh numbers. */
+const DRILL_MIX: Record<Lens, Level[]> = { explorer: [1, 1, 2, 1, 2], builder: [1, 2, 2, 3, 2], engineer: [2, 2, 3, 3, 3] };
+export function buildDrill(lesson: string, lens: Lens, seed: number): Question[] {
+  const rng = createRng(seed);
+  const pool = generatorsFor(`lesson:${lesson}`);
+  if (!pool.length) return [];
+  let last = "";
+  return DRILL_MIX[lens].map((level, i) => {
+    const near = pool.filter((g) => g.level === level && g.id !== last);
+    const gen = rng.pick(near.length ? near : pool.filter((g) => g.id !== last).length ? pool.filter((g) => g.id !== last) : pool);
+    last = gen.id;
+    return makeQuestion(gen, seed * 17 + i * 6151 + 3);
+  });
+}
+
 /** Mixed review from due generator ids (spaced repetition). */
 export function buildReview(genIds: string[], seed: number, max = 5): Question[] {
   const rng = createRng(seed);
@@ -114,4 +143,5 @@ export const ROUND_INFO: Record<RoundKind, { title: string; sub: string }> = {
   review: { title: "Review", sub: "Ideas from earlier days, new numbers" },
   daily: { title: "Question of the Day", sub: "Everyone gets the same one today" },
   quiz: { title: "Lesson quiz", sub: "Check your understanding: 70% completes the lesson" },
+  drill: { title: "Drill", sub: "Fresh numbers every round, so you can't just remember the answers" },
 };

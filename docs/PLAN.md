@@ -319,3 +319,23 @@ attempts table, a shared rate-limit store (Upstash) for multi-instance deploymen
   share-alike / read-only), plus AI Snake Oil, Co-Intelligence, Teaching with AI, Build a Reasoning
   Model and Speech and Language Processing. Several licence claims in the external report were wrong
   (e.g. Understanding Deep Learning is CC BY-NC-ND); the site lists what the repositories actually say.
+
+## Update (12 Dec 2026, evening): honest audit, real coding practice, ask-a-teacher inbox
+
+**Audit before building.** Every lesson was measured: about 165 words of teaching text on average, 4.3 fixed quiz
+questions, one playground each, and no place to write and run your own code. That last gap mattered most, so it
+was fixed first.
+
+- **Drag and drop fixed** (`src/learn/useDragDrop.tsx`): drops count within 36 px of a basket, the page scrolls
+  while you hold a token near the edge, floating buttons stop catching the drop, the dragged picture is centred
+  on the pointer, and a stale tap-selection clears. Sorter baskets now sit side by side so both are on screen.
+- **Code it yourself, in every lesson**: 58 exercises, real Python via Pyodide in a module Web Worker; Check runs
+  hidden tests, Step through shows each line and variable (Python Tutor-style), charts render, endless loops stop
+  at 12 s. All 58 verified in CPython by the test suite.
+- **Ask a teacher**: `/ask` form with honeypot, rate limit, consent tick-box for contact details and a note for
+  under-18s; `/teach/inbox` for staff (schema migration 2: `submissions`).
+- **Book-by-book map** `/roadmap/books`: 85 chapters from the 7 PDFs' tables of contents, 61 with a lesson,
+  16 partly, 7 planned, 1 later, plus the next 17 lessons to build.
+
+Still not built: an AI tutor or AI grading (needs a paid model API and a budget), server-side code sandboxes,
+public portfolios, spaced-repetition review across lessons, and longer reading content per lesson.

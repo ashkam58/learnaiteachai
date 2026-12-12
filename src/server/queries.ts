@@ -117,3 +117,40 @@ export async function overview() {
   );
   return r ?? { students: 0, active_week: 0, answers_week: 0, right_week: 0 };
 }
+
+// ---------- inbox (/ask submissions) ----------
+
+export interface SubmissionRow {
+  id: string;
+  kind: string;
+  name: string;
+  contact: string | null;
+  sender_role: string | null;
+  lesson: string | null;
+  link: string | null;
+  message: string;
+  student_id: string | null;
+  student_username: string | null;
+  status: string;
+  created_at: number;
+}
+
+export const listSubmissions = (status: "new" | "done" | "all", kind?: string) => {
+  const where: string[] = [];
+  const args: string[] = [];
+  if (status !== "all") {
+    where.push("s.status = ?");
+    args.push(status);
+  }
+  if (kind) {
+    where.push("s.kind = ?");
+    args.push(kind);
+  }
+  return all<SubmissionRow>(
+    `SELECT s.*, u.username AS student_username FROM submissions s LEFT JOIN users u ON u.id = s.student_id
+     ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY s.created_at DESC LIMIT 300`,
+    args,
+  );
+};
+
+export const countNewSubmissions = async () => Number((await one<{ n: number }>("SELECT COUNT(*) AS n FROM submissions WHERE status = 'new'"))?.n ?? 0);

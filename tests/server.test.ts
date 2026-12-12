@@ -41,7 +41,21 @@ describe("database", () => {
     await upsert(0.6, 0);
     const row = await one<{ best_score: number; completed: number; attempts: number }>("SELECT best_score, completed, attempts FROM progress WHERE student_id = 's1'");
     expect(row).toEqual({ best_score: 0.8, completed: 1, attempts: 3 });
-    expect(await all("SELECT * FROM schema_version")).toHaveLength(1);
+    expect(await all("SELECT * FROM schema_version")).toHaveLength(2);
+  });
+  it("stores /ask submissions and lists them for the inbox, newest first", async () => {
+    const { exec } = await import("@/server/db");
+    const { listSubmissions, countNewSubmissions } = await import("@/server/queries");
+    const add = (id: string, kind: string, status: string, at: number) =>
+      exec("INSERT INTO submissions (id, kind, name, message, student_id, status, created_at) VALUES (?, ?, 'Asha', 'How does recursion stop?', 's1', ?, ?)", [id, kind, status, at]);
+    await add("q1", "question", "new", 10);
+    await add("q2", "project", "new", 20);
+    await add("q3", "question", "done", 30);
+    expect(await countNewSubmissions()).toBe(2);
+    expect((await listSubmissions("new")).map((r) => r.id)).toEqual(["q2", "q1"]);
+    expect((await listSubmissions("all", "question")).map((r) => r.id)).toEqual(["q3", "q1"]);
+    expect((await listSubmissions("new"))[0].student_username).toBe("asha");
+    await expect(add("bad", "spam", "new", 40)).rejects.toThrow();
   });
 });
 

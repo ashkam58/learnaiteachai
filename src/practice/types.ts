@@ -55,7 +55,8 @@ export interface Question extends QuestionBody {
 
 export interface Generator {
   id: string;
-  lab: LabSlug;
+  /** A lab, or "lesson:<slug>" for drills that belong to a curriculum lesson. */
+  lab: LabSlug | `lesson:${string}`;
   level: Level;
   concept: string;
   /** Short name for the teacher answer key. */
@@ -64,4 +65,4 @@ export interface Generator {
 }
 
 export type Lens = "explorer" | "builder" | "engineer";
-export type RoundKind = "warmup" | "core" | "boss" | "review" | "daily" | "quiz";
+export type RoundKind = "warmup" | "core" | "boss" | "review" | "daily" | "quiz" | "drill";

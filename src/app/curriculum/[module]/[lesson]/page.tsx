@@ -11,7 +11,14 @@ import { Reveal } from "@/components/Reveal";
 import { PyCode } from "@/components/PyCode";
 import { TypePractice } from "@/components/TypePractice";
 import { TeachRobo } from "@/components/TeachRobo";
+import { CodeExercise } from "@/components/CodeExercise";
+import { FabShy } from "@/components/FabShy";
+import { exerciseFor } from "@/content/exercises";
 import { teachPlan } from "@/content/teachback";
+import { stepLessonFor, tracesFor } from "@/content/steps";
+import { StepPlayer } from "@/learn/steps/StepPlayer";
+import { Drill } from "@/learn/Drill";
+import { CONCEPTS, GENERATORS } from "@/practice";
 import { absoluteUrl, site } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -26,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   const title = `${found.lesson.title} (${found.module.title})`;
   return {
     title,
-    description: `${found.lesson.summary} A short lesson with a Python example and a ${found.lesson.quiz.length}-question quiz.`,
+    description: `${found.lesson.summary} A short lesson with a playground, a Python example, a coding exercise you run in your browser, and a ${found.lesson.quiz.length}-question quiz.`,
     alternates: { canonical: lessonPath(module, lesson) },
     openGraph: { title, description: found.lesson.summary, url: lessonPath(module, lesson), type: "article" },
   };
@@ -41,6 +48,19 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
   const lab = l.lab ? labBySlug(l.lab) : undefined;
   const index = m.lessons.findIndex((x) => x.slug === l.slug);
   const path = lessonPath(m.slug, l.slug);
+  const ex = exerciseFor(l.slug);
+  const steps = stepLessonFor(l.slug);
+  const drillKinds = [...new Set(GENERATORS.filter((g) => g.lab === `lesson:${l.slug}`).map((g) => CONCEPTS[g.concept] ?? g.concept))];
+  const journey: [string, string][] = [
+    steps ? ["#learn", "Learn it"] : ["#play", "Play"],
+    ["#ideas-h", steps ? "Cheat sheet" : "Key ideas"],
+    ...(l.code ? ([["#code-h", "Example"], ["#type", "Type it"]] as [string, string][]) : []),
+    ...(ex ? ([["#code-it", "Code it"]] as [string, string][]) : []),
+    ...(drillKinds.length ? ([["#drill", "Drill"]] as [string, string][]) : []),
+    ["#mistakes-h", "Mistakes"],
+    ["#quiz", "Quiz"],
+    ["#teach", "Teach Bit"],
+  ];
 
   const ld = [
     {
@@ -85,9 +105,9 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
       </p>
 
       <nav aria-label="Lesson journey" className="row" style={{ gap: 6, margin: "6px 0 14px" }}>
-        {[["#play", "1 · Play"], ["#ideas-h", "2 · Key ideas"], ...(l.code ? [["#code-h", "3 · Code"], ["#type", "4 · Type it"]] : []), ["#mistakes-h", `${l.code ? 5 : 3} · Mistakes`], ["#quiz", `${l.code ? 6 : 4} · Quiz`], ["#teach", `${l.code ? 7 : 5} · Teach Bit`]].map(([href, label], i) => (
-          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint", "chip-pink", "chip-blue", "chip-yellow"][i]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
-            {label}
+        {journey.map(([href, label], i) => (
+          <a key={href} href={href} className={`chip ${["chip-pink", "chip-blue", "chip-yellow", "chip-mint"][i % 4]}`} style={{ minHeight: 40, textDecoration: "none", color: "var(--ink)" }}>
+            {i + 1} · {label}
           </a>
         ))}
       </nav>
@@ -102,13 +122,22 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
         </span>
       </div>
 
-      <section id="play" aria-labelledby="play-h" style={{ marginBottom: 34 }}>
-        <h2 id="play-h" className="sr-only">Play first</h2>
-        <LessonWidget slug={l.slug} />
-      </section>
+      {steps ? (
+        <section id="learn" aria-label="Learn it step by step" style={{ marginBottom: 34 }}>
+          <FabShy>
+            <StepPlayer data={steps} traces={tracesFor(steps)} />
+          </FabShy>
+        </section>
+      ) : (
+        <section id="play" aria-labelledby="play-h" style={{ marginBottom: 34 }}>
+          <h2 id="play-h" className="sr-only">Play first</h2>
+          <LessonWidget slug={l.slug} />
+        </section>
+      )}
 
       <section aria-labelledby="ideas-h">
-        <h2 id="ideas-h">Key ideas</h2>
+        <h2 id="ideas-h">{steps ? "Cheat sheet" : "Key ideas"}</h2>
+        {steps && <p className="muted" style={{ marginTop: -6 }}>The whole lesson on one screen, for revision before a test or a class.</p>}
         <div className="grid grid-2">
           {l.ideas.map((idea, i) => (
             <Reveal key={idea.h} delay={i * 90}>
@@ -141,6 +170,20 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
         </section>
       )}
 
+      {ex && (
+        <FabShy id="code-it" className="section-tight">
+          <CodeExercise ex={ex} />
+        </FabShy>
+      )}
+
+      {drillKinds.length > 0 && (
+        <section id="drill" className="section-tight" aria-label="Drill">
+          <FabShy>
+            <Drill lesson={l.slug} kinds={drillKinds} />
+          </FabShy>
+        </section>
+      )}
+
       <Reveal>
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="panel panel-pink" aria-labelledby="mistakes-h">
@@ -161,19 +204,31 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
 
       <section id="quiz" className="section-tight" aria-labelledby="quiz-h">
         <h2 id="quiz-h" className="sr-only">Quiz</h2>
+        <FabShy>
         <LessonQuiz slug={l.slug} path={path} questions={lessonQuestions(l)} next={next ? { title: next.lesson.title, href: lessonPath(next.module.slug, next.lesson.slug) } : undefined} />
+        </FabShy>
       </section>
 
       <div id="teach" style={{ margin: "34px 0" }}>
         <TeachRobo slug={l.slug} title={l.title} plans={[0, 1, 2].map((r) => teachPlan(l, r))} url={absoluteUrl(path)} />
       </div>
 
+      <aside className="panel panel-yellow ask-strip" aria-label="Ask a teacher">
+        <p style={{ margin: 0 }}>
+          <strong>Stuck, or made something you&apos;re proud of?</strong> Send your question or project to a LearnFun teacher.
+        </p>
+        <div className="row">
+          <Link className="btn btn-sm" href={`/ask?lesson=${l.slug}&kind=question`}>Ask a question</Link>
+          <Link className="btn btn-sm btn-mint" href={`/ask?lesson=${l.slug}&kind=project`}>Share my work</Link>
+        </div>
+      </aside>
+
       <section aria-labelledby="read-h">
         <h2 id="read-h" style={{ fontSize: "1.4rem" }}>Read deeper</h2>
         <ul>
           {l.refs.map((r) => (
             <li key={r.book + r.where}>
-              <a href={BOOKS[r.book].url} target="_blank" rel="noopener noreferrer">{BOOKS[r.book].title}</a> ({BOOKS[r.book].authors}): {r.where}
+              <a href={r.url ?? BOOKS[r.book].url} target="_blank" rel="noopener noreferrer">{BOOKS[r.book].title}</a> ({BOOKS[r.book].authors}{BOOKS[r.book].freeOnline ? ", free online" : ""}): {r.where}
             </li>
           ))}
         </ul>

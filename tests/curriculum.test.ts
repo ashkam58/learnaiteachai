@@ -145,3 +145,18 @@ describe("Teach Bit why-question", () => {
     expect(withWhy).toBeGreaterThan(ALL_LESSONS.length * 0.9);
   });
 });
+
+describe("book-by-book map", () => {
+  it("only links lessons that exist, and covers every core book", async () => {
+    const { BOOK_MAP, NEXT_LESSONS } = await import("@/content/bookmap");
+    const { lessonBySlug, MODULES } = await import("@/content/curriculum");
+    for (const b of BOOK_MAP) {
+      for (const c of b.chapters) {
+        for (const slug of c.lessons) expect(lessonBySlug(slug), `${b.book}: ${c.ch} -> ${slug}`).toBeDefined();
+        if (c.status === "covered") expect(c.lessons.length, `${b.book}: ${c.ch}`).toBeGreaterThan(0);
+      }
+    }
+    expect(BOOK_MAP.map((b) => b.book).sort()).toEqual(["brownlee-data-prep", "downey-thinkpython", "goodrich-dsa", "klein-data-analysis", "klein-python-ml", "miller-pythonds", "muller-intro-ml", "zheng-feature-eng"]);
+    for (const n of NEXT_LESSONS) expect(MODULES[n.module - 1], n.title).toBeDefined();
+  });
+});

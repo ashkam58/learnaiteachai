@@ -6,6 +6,15 @@ import type { Book, BookId } from "./types";
  * Links go to official pages or the authors' free online editions only.
  */
 export const BOOKS: Record<BookId, Book> = {
+  "downey-thinkpython": {
+    id: "downey-thinkpython",
+    title: "Think Python (3rd ed.)",
+    authors: "Allen B. Downey",
+    publisher: "O'Reilly, 2024; free to read online at the author's site",
+    url: "https://allendowney.github.io/ThinkPython/",
+    freeOnline: true,
+    covers: "Python from zero for beginners: variables, functions, conditionals, recursion, iteration, strings, lists, dictionaries, tuples, files, classes, inheritance, debugging",
+  },
   "miller-pythonds": {
     id: "miller-pythonds",
     title: "Problem Solving with Algorithms and Data Structures Using Python (2nd ed.)",

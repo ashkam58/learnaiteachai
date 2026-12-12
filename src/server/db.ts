@@ -83,6 +83,23 @@ const MIGRATIONS: string[][] = [
     )`,
     `CREATE INDEX IF NOT EXISTS idx_attempts_student ON attempts(student_id, created_at)`,
   ],
+  [
+    // questions, project links and feedback sent from the public /ask form; read at /teach/inbox
+    `CREATE TABLE IF NOT EXISTS submissions (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL CHECK (kind IN ('question', 'project', 'feedback', 'enquiry')),
+      name TEXT NOT NULL,
+      contact TEXT,
+      sender_role TEXT,
+      lesson TEXT,
+      link TEXT,
+      message TEXT NOT NULL,
+      student_id TEXT,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'done')),
+      created_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created_at)`,
+  ],
 ];
 
 let client: Client | undefined;

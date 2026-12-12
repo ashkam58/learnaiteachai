@@ -34,6 +34,8 @@ export default function RoadmapPage() {
       <div className="panel panel-yellow" style={{ margin: "24px 0 36px" }}>
         <strong>How to use this:</strong> do one stage at a time, finish its project before moving on, and keep a short note of what you learned.
         Total time is roughly 12–18 months part-time. Courses marked free may charge for certificates; you don&apos;t need them.
+        <br />
+        <strong>Studying from a book?</strong> The <Link href="/roadmap/books">book-by-book map</Link> lists every chapter of our seven core books and the lesson that teaches it here.
       </div>
 
       <section aria-labelledby="plan-h" style={{ marginBottom: 36 }}>

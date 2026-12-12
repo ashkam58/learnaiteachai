@@ -69,7 +69,7 @@ export default function CurriculumPage() {
       </section>
 
       <section aria-labelledby="modules-h" className="section-tight">
-        <h2 id="modules-h">The six modules</h2>
+        <h2 id="modules-h">The seven modules</h2>
         <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 22 }}>
           {MODULES.map((m) => (
             <li key={m.slug} className="roadmap-stage">
