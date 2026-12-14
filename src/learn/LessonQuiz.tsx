@@ -96,7 +96,7 @@ export function LessonQuiz({
               Start the quiz <IconArrow />
             </button>
             {!signedIn && (
-              <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn btn-lg">
+              <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn btn-lg" rel="nofollow">
                 Student sign in
               </Link>
             )}

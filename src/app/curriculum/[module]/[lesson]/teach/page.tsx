@@ -11,14 +11,14 @@ export const dynamicParams = false;
 export const generateStaticParams = () => ALL_LESSONS.map(({ module, lesson }) => ({ module: module.slug, lesson: lesson.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ module: string; lesson: string }> }): Promise<Metadata> {
-  const { module, lesson } = await params;
+  const { lesson } = await params;
   const found = lessonBySlug(lesson);
   if (!found) return {};
   return {
     title: `Teach “${found.lesson.title}”: 45-minute lesson plan`,
     description: `A printable 45-minute plan for teaching ${found.lesson.title}: objectives, timings, misconceptions, a pair teach-back and an exit ticket with answers.`,
     // The plan is built from the lesson itself, so the lesson is the page search engines should index.
-    alternates: { canonical: lessonPath(module, lesson) },
+    // noindex alone says that: a canonical pointing at the lesson as well would be a mixed signal.
     robots: { index: false, follow: true },
   };
 }

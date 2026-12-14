@@ -16,6 +16,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // One host only: www.example.com/x moves permanently to example.com/x, so search engines never
+  // see the whole site twice.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.(?<domain>.+)" }],
+        destination: "https://:domain/:path*",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

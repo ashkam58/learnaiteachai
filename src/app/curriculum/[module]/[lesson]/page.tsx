@@ -221,8 +221,9 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
           <strong>Stuck, or made something you&apos;re proud of?</strong> Send your question or project to a LearnFun teacher.
         </p>
         <div className="row">
-          <Link className="btn btn-sm" href={`/ask?lesson=${l.slug}&kind=question`}>Ask a question</Link>
-          <Link className="btn btn-sm btn-mint" href={`/ask?lesson=${l.slug}&kind=project`}>Share my work</Link>
+          {/* nofollow: these lead to forms that are kept out of search, so crawlers needn't fetch one per lesson. */}
+          <Link className="btn btn-sm" href={`/ask?lesson=${l.slug}&kind=question`} rel="nofollow">Ask a question</Link>
+          <Link className="btn btn-sm btn-mint" href={`/ask?lesson=${l.slug}&kind=project`} rel="nofollow">Share my work</Link>
         </div>
       </aside>
 
@@ -249,8 +250,8 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
           ))}
         </div>
         <p style={{ marginTop: 14 }}>
-          <Link href={`${path}/teach`}>Teacher? Printable 45-minute plan for this lesson</Link> ·{" "}
-          {l.code && <><Link href={`/practice?snippet=${l.slug}`}>Practise typing this lesson&apos;s code</Link> · </>}
+          <Link href={`${path}/teach`} rel="nofollow">Teacher? Printable 45-minute plan for this lesson</Link> ·{" "}
+          {l.code && <><Link href={`/practice?snippet=${l.slug}`} rel="nofollow">Practise typing this lesson&apos;s code</Link> · </>}
           <Link href="/glossary">AI and Python glossary</Link>
         </p>
       </section>
